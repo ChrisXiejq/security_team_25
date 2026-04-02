@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from "react-leaflet";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  MapContainer,
+  TileLayer,
+  Polyline,
+  Marker,
+  Popup,
+  Circle,
+  useMap,
+} from "react-leaflet";
 import L from "leaflet";
 import api from "../api/client";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -19,6 +27,27 @@ function FitBounds({ bounds }) {
   return null;
 }
 
+/** Fly to user on first fix (no route), or whenever panToUser increments (manual refresh; ignores skipFly). */
+function FlyToUserOnce({ position, skipFly, panToUser }) {
+  const map = useMap();
+  const didFly = useRef(false);
+  const prevPan = useRef(0);
+  useEffect(() => {
+    if (!position) return;
+    if (panToUser > prevPan.current) {
+      map.flyTo(position, 16, { duration: 0.5 });
+      prevPan.current = panToUser;
+      return;
+    }
+    if (skipFly) return;
+    if (!didFly.current) {
+      map.flyTo(position, 15, { duration: 0.7 });
+      didFly.current = true;
+    }
+  }, [map, position, skipFly, panToUser]);
+  return null;
+}
+
 export default function MapPage() {
   const { logout, isAdmin, role } = useAuth();
   const [fromPlace, setFromPlace] = useState("UCL Main Campus");
@@ -27,6 +56,11 @@ export default function MapPage() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
   const [locations, setLocations] = useState([]);
+  /** Browser geolocation: { lat, lng, accuracy } */
+  const [myLocation, setMyLocation] = useState(null);
+  const [geoStatus, setGeoStatus] = useState("idle"); // idle | pending | ok | denied | error
+  const [geoError, setGeoError] = useState("");
+  const [panToUser, setPanToUser] = useState(0);
 
   const loadLocations = useCallback(async () => {
     try {
@@ -40,6 +74,37 @@ export default function MapPage() {
   useEffect(() => {
     loadLocations();
   }, [loadLocations]);
+
+  const locateMe = useCallback((fromButton = false) => {
+    if (!navigator.geolocation) {
+      setGeoStatus("error");
+      setGeoError("Geolocation is not supported by this browser.");
+      return;
+    }
+    setGeoStatus("pending");
+    setGeoError("");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setMyLocation({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+        });
+        setGeoStatus("ok");
+        if (fromButton) setPanToUser((n) => n + 1);
+      },
+      (geoErr) => {
+        setMyLocation(null);
+        setGeoStatus(geoErr.code === 1 ? "denied" : "error");
+        setGeoError(geoErr.message || "Unable to read location.");
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    );
+  }, []);
+
+  useEffect(() => {
+    locateMe(false);
+  }, [locateMe]);
 
   const fetchRoute = async () => {
     setLoading(true);
@@ -128,6 +193,49 @@ export default function MapPage() {
             Place names resolve against SQLite first; OSRM provides the path. If coordinates are corrupted via SQLi,
             routes become wrong.
           </p>
+          <div
+            style={{
+              marginBottom: 14,
+              padding: 10,
+              borderRadius: 8,
+              border: "1px solid #2f3336",
+              background: "#16181c",
+              fontSize: 12,
+            }}
+          >
+            <div style={{ fontWeight: 600, marginBottom: 6, color: "#e7e9ea" }}>My location</div>
+            <p style={{ margin: "0 0 8px", color: "#71767b", lineHeight: 1.45 }}>
+              Uses your browser&apos;s location (HTTPS or localhost). The map shows a blue marker and accuracy ring.
+            </p>
+            {geoStatus === "pending" ? (
+              <p style={{ margin: 0, color: "#71767b" }}>Locating…</p>
+            ) : null}
+            {geoStatus === "ok" && myLocation ? (
+              <p style={{ margin: "0 0 8px", color: "#e7e9ea" }}>
+                {myLocation.lat.toFixed(5)}, {myLocation.lng.toFixed(5)}
+                {myLocation.accuracy != null ? ` (±${Math.round(myLocation.accuracy)} m)` : ""}
+              </p>
+            ) : null}
+            {(geoStatus === "denied" || geoStatus === "error") && geoError ? (
+              <p style={{ margin: "0 0 8px", color: "#f4212e" }}>{geoError}</p>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => locateMe(true)}
+              disabled={geoStatus === "pending"}
+              style={{
+                width: "100%",
+                padding: "8px 10px",
+                borderRadius: 8,
+                border: "1px solid #536471",
+                background: "transparent",
+                color: "#e7e9ea",
+                fontSize: 12,
+              }}
+            >
+              {geoStatus === "pending" ? "Locating…" : "Refresh my location"}
+            </button>
+          </div>
           <label style={{ fontSize: 12, display: "block", marginBottom: 4 }}>Start (name)</label>
           <input
             value={fromPlace}
@@ -209,6 +317,30 @@ export default function MapPage() {
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
+            {myLocation ? (
+              <>
+                {myLocation.accuracy != null && myLocation.accuracy > 0 && (
+                  <Circle
+                    center={[myLocation.lat, myLocation.lng]}
+                    radius={Math.min(Math.max(myLocation.accuracy, 5), 2000)}
+                    pathOptions={{
+                      color: "#1d9bf0",
+                      fillColor: "#1d9bf0",
+                      fillOpacity: 0.12,
+                      weight: 1,
+                    }}
+                  />
+                )}
+                <Marker position={[myLocation.lat, myLocation.lng]}>
+                  <Popup>You are here</Popup>
+                </Marker>
+                <FlyToUserOnce
+                  position={[myLocation.lat, myLocation.lng]}
+                  skipFly={positions.length > 0}
+                  panToUser={panToUser}
+                />
+              </>
+            ) : null}
             {positions.length > 0 ? (
               <>
                 <Polyline positions={positions} pathOptions={{ color: "#1d9bf0", weight: 5 }} />
