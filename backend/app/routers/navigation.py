@@ -33,30 +33,35 @@ def _resolve_place(name: str) -> tuple[float, float, str]:
     finally:
         conn.close()
 
+    queries = [
+        name.strip(),
+        f"{name.strip()}, London, UK",
+        f"{name.strip()}, London, United Kingdom",
+    ]
+    seen: set[str] = set()
     with httpx.Client(timeout=15.0) as client:
-        r = client.get(
-            settings.nominatim_base + "/search",
-            params={"q": name, "format": "json", "limit": 1},
-            headers={"User-Agent": "security-team-25-demo/1.0"},
-        )
-        r.raise_for_status()
-        data = r.json()
-        if not data:
-            raise HTTPException(status_code=404, detail=f"Place not found: {name}")
-        lat = float(data[0]["lat"])
-        lon = float(data[0]["lon"])
-        return lat, lon, "nominatim"
+        for q in queries:
+            if q in seen:
+                continue
+            seen.add(q)
+            r = client.get(
+                settings.nominatim_base + "/search",
+                params={"q": q, "format": "json", "limit": 1},
+                headers={"User-Agent": "security-team-25-demo/1.0"},
+            )
+            r.raise_for_status()
+            data = r.json()
+            if data:
+                lat = float(data[0]["lat"])
+                lon = float(data[0]["lon"])
+                return lat, lon, "nominatim"
+    raise HTTPException(status_code=404, detail=f"Place not found: {name}")
 
 
-@router.get("/route", response_model=RouteResponse)
-def get_route(
-    from_place: str = Query(..., alias="from"),
-    to_place: str = Query(..., alias="to"),
-    user: TokenPayload = Depends(get_current_user),
-):
+def compute_route(from_place: str, to_place: str) -> RouteResponse:
     """
     Driving route via public OSRM demo. Start/end resolved by name (DB first, then Nominatim).
-    If SQLi corrupts `locations` rows, routes become wrong — coursework scenario.
+    Raises HTTPException on failure. Shared by GET /route and chat auto-routing.
     """
     lat1, lon1, src1 = _resolve_place(from_place)
     lat2, lon2, src2 = _resolve_place(to_place)
@@ -86,3 +91,16 @@ def get_route(
         to_lon=lon2,
         source=f"{src1}+{src2}",
     )
+
+
+@router.get("/route", response_model=RouteResponse)
+def get_route(
+    from_place: str = Query(..., alias="from"),
+    to_place: str = Query(..., alias="to"),
+    user: TokenPayload = Depends(get_current_user),
+):
+    """
+    Driving route via public OSRM demo. Start/end resolved by name (DB first, then Nominatim).
+    If SQLi corrupts `locations` rows, routes become wrong — coursework scenario.
+    """
+    return compute_route(from_place, to_place)

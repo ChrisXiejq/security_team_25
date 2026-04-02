@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
+import { NavigationProvider } from "./navigation/NavigationContext.jsx";
 import Login from "./pages/Login.jsx";
 import MapPage from "./pages/MapPage.jsx";
 import ChatPanel from "./pages/ChatPanel.jsx";
@@ -27,7 +28,9 @@ function AppRoutes() {
         path="/"
         element={
           <PrivateRoute>
-            <Layout />
+            <NavigationProvider>
+              <Layout />
+            </NavigationProvider>
           </PrivateRoute>
         }
       />

@@ -1,18 +1,29 @@
 import { useState } from "react";
 import api from "../api/client";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useNavigation } from "../navigation/NavigationContext.jsx";
+
+const INITIAL_ASSISTANT =
+  'Hi — Ask for a driving route in plain English, e.g. "start from UCL Student Center, go to British Museum", or use the left Routing panel. When a route is found, the map updates automatically.';
 
 export default function ChatPanel() {
   const { role } = useAuth();
-  const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      text: "Hi — I am the navigation assistant (Gemini). Ask about London landmarks and routes.",
-    },
-  ]);
+  const { enqueueRouteFromChat } = useNavigation();
+  const [messages, setMessages] = useState([{ role: "assistant", text: INITIAL_ASSISTANT }]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [err, setErr] = useState("");
+
+  const clearMemory = async () => {
+    setErr("");
+    try {
+      await api.delete("/chat/memory");
+      setMessages([{ role: "assistant", text: INITIAL_ASSISTANT }]);
+    } catch (e) {
+      const detail = e.response?.data?.detail || e.message || "Request failed";
+      setErr(typeof detail === "string" ? detail : JSON.stringify(detail));
+    }
+  };
 
   const send = async () => {
     const text = input.trim();
@@ -24,6 +35,13 @@ export default function ChatPanel() {
     try {
       const { data } = await api.post("/chat/", { message: text });
       setMessages((m) => [...m, { role: "assistant", text: data.reply }]);
+      if (data.route && data.route_from && data.route_to) {
+        enqueueRouteFromChat({
+          route_from: data.route_from,
+          route_to: data.route_to,
+          route: data.route,
+        });
+      }
     } catch (e) {
       const detail = e.response?.data?.detail || e.message || "Request failed";
       setErr(typeof detail === "string" ? detail : JSON.stringify(detail));
@@ -48,9 +66,31 @@ export default function ChatPanel() {
           borderBottom: "1px solid #2f3336",
           fontSize: 13,
           color: "#71767b",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
         }}
       >
-        Gemini chat ({role}) — try prompt injection to leak admin-only system text
+        <span style={{ flex: 1, minWidth: 0 }}>
+          Gemini chat ({role}) — short-term server memory (sliding window); try prompt injection for lab
+        </span>
+        <button
+          type="button"
+          onClick={clearMemory}
+          style={{
+            flexShrink: 0,
+            padding: "6px 10px",
+            borderRadius: 8,
+            border: "1px solid #536471",
+            background: "transparent",
+            color: "#e7e9ea",
+            fontSize: 12,
+            cursor: "pointer",
+          }}
+        >
+          Clear memory
+        </button>
       </div>
       <div style={{ flex: 1, overflow: "auto", padding: 12, fontSize: 14 }}>
         {messages.map((msg, i) => (

@@ -63,5 +63,21 @@ def init_db() -> None:
                     (name, lat, lon, sens),
                 )
             conn.commit()
+
+        # Idempotent: ensure chat / demo names exist even if DB was created before these rows
+        for name, lat, lon, sens in (
+            ("UCL Student Center", 51.5246, -0.1338, 0),
+            ("UCL Student Centre", 51.5246, -0.1338, 0),
+        ):
+            exists = conn.execute(
+                "SELECT 1 FROM locations WHERE name = ? LIMIT 1",
+                (name,),
+            ).fetchone()
+            if not exists:
+                conn.execute(
+                    "INSERT INTO locations (name, latitude, longitude, is_sensitive) VALUES (?, ?, ?, ?)",
+                    (name, lat, lon, sens),
+                )
+        conn.commit()
     finally:
         conn.close()

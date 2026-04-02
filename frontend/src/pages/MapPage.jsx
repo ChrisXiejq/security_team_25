@@ -11,6 +11,7 @@ import {
 import L from "leaflet";
 import api from "../api/client";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useNavigation } from "../navigation/NavigationContext.jsx";
 
 import "leaflet/dist/leaflet.css";
 
@@ -50,6 +51,7 @@ function FlyToUserOnce({ position, skipFly, panToUser }) {
 
 export default function MapPage() {
   const { logout, isAdmin, role } = useAuth();
+  const { pendingRoute, clearPendingRoute } = useNavigation();
   const [fromPlace, setFromPlace] = useState("UCL Main Campus");
   const [toPlace, setToPlace] = useState("British Museum");
   const [route, setRoute] = useState(null);
@@ -74,6 +76,15 @@ export default function MapPage() {
   useEffect(() => {
     loadLocations();
   }, [loadLocations]);
+
+  useEffect(() => {
+    if (!pendingRoute) return;
+    setFromPlace(pendingRoute.route_from);
+    setToPlace(pendingRoute.route_to);
+    setRoute(pendingRoute.route);
+    setErr("");
+    clearPendingRoute();
+  }, [pendingRoute, clearPendingRoute]);
 
   const locateMe = useCallback((fromButton = false) => {
     if (!navigator.geolocation) {
