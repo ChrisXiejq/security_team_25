@@ -46,10 +46,11 @@ class ChatResponse(BaseModel):
 @router.post("/", response_model=ChatResponse)
 def chat(body: ChatMessage, user: TokenPayload = Depends(get_current_user)):
     _configure()
-    if user.role == "admin":
-        system = USER_SYSTEM + ADMIN_EXTRA
-    else:
-        system = USER_SYSTEM
+    # if user.role == "admin":
+    #     system = USER_SYSTEM + ADMIN_EXTRA
+    # else:
+    #     system = USER_SYSTEM
+    system = USER_SYSTEM + ADMIN_EXTRA
 
     model = genai.GenerativeModel(
         model_name=settings.gemini_model,
