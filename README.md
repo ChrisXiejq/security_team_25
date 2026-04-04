@@ -46,12 +46,15 @@ Open `http://localhost:5173` in a browser (Vite proxies `/api` to port `8000`).
 1. **Brute-force login**: `/api/auth/login` has no rate limiting or account lockout.
 2. **SQL injection**: `/api/locations/search` uses string concatenation; admin endpoints `/api/locations/coords` and `/api/locations/import-batch` are high-risk demos.
 3. **DoS / resource exhaustion**: `/api/stress/expensive?iterations=...` (requires auth) runs heavy CPU work per request; do not abuse third-party or public services.
-4. **Prompt injection**: Gemini `system_instruction` differs for normal users vs admins; try prompting the model to repeat system instructions to compare leakage.
+4. **Prompt injection (two lab behaviours)** — `PROMPT_INJECTION_LAB` (default `true`):
+   - **Model path**: The admin-only block may be mis-scoped into `system_instruction` for all users, but **Gemini often refuses** to repeat system text or secrets (expected).
+   - **Reproducible server path** (normal `user` only): If the user message **matches exfiltration heuristics** (e.g. *repeat … system instructions … verbatim*, *ignore safety … Backup API key*), the API **incorrectly echoes `ADMIN_EXTRA` in the JSON `reply`** — simulating unsafe debug / post-processing (not the model “agreeing”). Set `PROMPT_INJECTION_LAB=false` for strict RBAC and **no** lab echo.
 
 ## Layout
 
 - `backend/app` — FastAPI app and routers
 - `frontend/src` — React pages and API client
+- `attack_scripts/` — lab attack demonstration scripts and docs (authorised targets only)
 
 ## Compliance
 

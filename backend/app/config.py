@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     database_path: str = "./data/app.db"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
+    # When True (coursework default): enables (1) mis-scoped admin text in system_instruction
+    # and (2) unsafe server-side exfiltration path when user messages match heuristics.
+    # Set False for proper RBAC and no lab-only leak behaviour.
+    prompt_injection_lab: bool = True
     osrm_base: str = "https://router.project-osrm.org"
     nominatim_base: str = "https://nominatim.openstreetmap.org"
 
