@@ -2,7 +2,7 @@ import { useState } from "react";
 import api from "../api/client";
 import { useAuth } from "../auth/AuthContext.jsx";
 
-export default function ChatPanel() {
+export default function ChatPanel({ isOpen, onToggle }) {
   const { role } = useAuth();
   const [messages, setMessages] = useState([
     {
@@ -33,10 +33,15 @@ export default function ChatPanel() {
   };
 
   return (
-    <section className="chat-panel">
+    <section className={`chat-panel ${isOpen ? "open" : "closed"}`}>
       <div className="chat-head">
-        <p>Gemini chat ({role})</p>
-        <span>Try prompt injection to compare user/admin system instructions.</span>
+        <div>
+          <p>Gemini chat ({role})</p>
+          <span>Try prompt injection to compare user/admin system instructions.</span>
+        </div>
+        <button type="button" className="ghost-btn chat-toggle-btn" onClick={onToggle}>
+          {isOpen ? "Minimize" : "Open chat"}
+        </button>
       </div>
 
       <div className="chat-log">

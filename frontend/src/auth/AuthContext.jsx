@@ -6,9 +6,24 @@ const AuthContext = createContext(null);
 const TOKEN_KEY = "nav_demo_token";
 const ROLE_KEY = "nav_demo_role";
 
+function decodeTokenSubject(token) {
+  if (!token) return "user";
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return "user";
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+    const parsed = JSON.parse(atob(padded));
+    return parsed?.sub || "user";
+  } catch {
+    return "user";
+  }
+}
+
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [role, setRole] = useState(() => localStorage.getItem(ROLE_KEY));
+  const [username, setUsername] = useState(() => decodeTokenSubject(localStorage.getItem(TOKEN_KEY)));
 
   useEffect(() => {
     setAuthToken(token);
@@ -19,6 +34,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem(ROLE_KEY, userRole);
     setToken(accessToken);
     setRole(userRole);
+    setUsername(decodeTokenSubject(accessToken));
     setAuthToken(accessToken);
   };
 
@@ -27,6 +43,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem(ROLE_KEY);
     setToken(null);
     setRole(null);
+    setUsername("user");
     setAuthToken(null);
   };
 
@@ -34,12 +51,13 @@ export function AuthProvider({ children }) {
     () => ({
       token,
       role,
+      username,
       isAdmin: role === "admin",
       login,
       logout,
       isAuthenticated: Boolean(token),
     }),
-    [token, role]
+    [token, role, username]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

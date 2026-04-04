@@ -19,6 +19,27 @@ function FitBounds({ bounds }) {
   return null;
 }
 
+function FlyToPoint({ point }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!point) return;
+    map.flyTo(point, Math.max(map.getZoom(), 15), { duration: 0.6 });
+  }, [map, point]);
+  return null;
+}
+
+function MapClickCapture({ onPick }) {
+  const map = useMap();
+  useEffect(() => {
+    const handler = (event) => onPick([event.latlng.lat, event.latlng.lng]);
+    map.on("click", handler);
+    return () => {
+      map.off("click", handler);
+    };
+  }, [map, onPick]);
+  return null;
+}
+
 export default function MapPage() {
   const { isAdmin } = useAuth();
   const [fromPlace, setFromPlace] = useState("UCL Main Campus");
@@ -27,6 +48,9 @@ export default function MapPage() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
   const [locations, setLocations] = useState([]);
+  const [showSafePoints, setShowSafePoints] = useState(true);
+  const [focusPoint, setFocusPoint] = useState(null);
+  const [pickedPoint, setPickedPoint] = useState(null);
 
   const loadLocations = useCallback(async () => {
     try {
@@ -135,10 +159,16 @@ export default function MapPage() {
           <ul className="location-list">
             {locations.map((loc) => (
               <li key={loc.id}>
-                <span className="location-name">{loc.name}</span>
-                <span className="location-coord">
-                  {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
-                </span>
+                <button
+                  type="button"
+                  className="location-btn"
+                  onClick={() => setFocusPoint([loc.latitude, loc.longitude])}
+                >
+                  <span className="location-name">{loc.name}</span>
+                  <span className="location-coord">
+                    {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
+                  </span>
+                </button>
               </li>
             ))}
           </ul>
@@ -151,6 +181,19 @@ export default function MapPage() {
         </aside>
 
         <div className="map-stage">
+          <div className="map-actions">
+            <button type="button" className="ghost-btn map-action-btn" onClick={() => setFocusPoint(defaultCenter)}>
+              Reset view
+            </button>
+            <button
+              type="button"
+              className="ghost-btn map-action-btn"
+              onClick={() => setShowSafePoints((value) => !value)}
+            >
+              {showSafePoints ? "Hide safe points" : "Show safe points"}
+            </button>
+          </div>
+
           <MapContainer
             center={defaultCenter}
             zoom={defaultZoom}
@@ -173,11 +216,36 @@ export default function MapPage() {
                 </Marker>
               </>
             ) : null}
+
+            {showSafePoints
+              ? locations.map((loc) => (
+                  <Marker key={`safe-${loc.id}`} position={[loc.latitude, loc.longitude]}>
+                    <Popup>
+                      <strong>{loc.name}</strong>
+                      <br />
+                      {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
+                    </Popup>
+                  </Marker>
+                ))
+              : null}
+
+            {pickedPoint ? (
+              <Marker position={pickedPoint}>
+                <Popup>
+                  Picked point
+                  <br />
+                  {pickedPoint[0].toFixed(4)}, {pickedPoint[1].toFixed(4)}
+                </Popup>
+              </Marker>
+            ) : null}
+
+            <MapClickCapture onPick={setPickedPoint} />
+            <FlyToPoint point={focusPoint} />
           </MapContainer>
 
           <div className="map-overlay">
             <p>Live map canvas</p>
-            <span>Pan, zoom, and inspect route markers directly.</span>
+            <span>Pan, zoom, click map to pick coordinates, and inspect safe-point markers.</span>
           </div>
         </div>
       </div>
