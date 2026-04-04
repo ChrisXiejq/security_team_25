@@ -80,6 +80,39 @@ export default function MapPage() {
   const [geoError, setGeoError] = useState("");
   const [panToUser, setPanToUser] = useState(0);
 
+  const userIcon = useMemo(
+    () =>
+      L.divIcon({
+        className: "map-dot-wrapper",
+        html: '<span class="user-wave wave-1"></span><span class="user-wave wave-2"></span><span class="user-wave wave-3"></span><span class="map-dot user-dot"></span>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10],
+      }),
+    []
+  );
+
+  const safeIcon = useMemo(
+    () =>
+      L.divIcon({
+        className: "map-dot-wrapper",
+        html: '<span class="map-dot safe-dot"></span>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+      }),
+    []
+  );
+
+  const pickedIcon = useMemo(
+    () =>
+      L.divIcon({
+        className: "map-dot-wrapper",
+        html: '<span class="map-dot picked-dot"></span>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+      }),
+    []
+  );
+
   const loadLocations = useCallback(async () => {
     try {
       const { data } = await api.get("/locations/safe");
@@ -297,10 +330,10 @@ export default function MapPage() {
                   <Circle
                     center={[myLocation.lat, myLocation.lng]}
                     radius={Math.min(Math.max(myLocation.accuracy, 5), 2000)}
-                    pathOptions={{ color: "#1d9bf0", fillColor: "#1d9bf0", fillOpacity: 0.12, weight: 1 }}
+                    pathOptions={{ color: "#30d6ff", fillColor: "#30d6ff", fillOpacity: 0.18, weight: 1.5 }}
                   />
                 ) : null}
-                <Marker position={[myLocation.lat, myLocation.lng]}>
+                <Marker position={[myLocation.lat, myLocation.lng]} icon={userIcon}>
                   <Popup>You are here</Popup>
                 </Marker>
                 <FlyToUserOnce
@@ -326,7 +359,7 @@ export default function MapPage() {
 
             {showSafePoints
               ? locations.map((loc) => (
-                  <Marker key={`safe-${loc.id}`} position={[loc.latitude, loc.longitude]}>
+                  <Marker key={`safe-${loc.id}`} position={[loc.latitude, loc.longitude]} icon={safeIcon}>
                     <Popup>
                       <strong>{loc.name}</strong>
                       <br />
@@ -337,7 +370,7 @@ export default function MapPage() {
               : null}
 
             {pickedPoint ? (
-              <Marker position={pickedPoint}>
+              <Marker position={pickedPoint} icon={pickedIcon}>
                 <Popup>
                   Picked point
                   <br />
