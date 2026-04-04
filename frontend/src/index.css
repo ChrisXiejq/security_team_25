@@ -36,9 +36,9 @@ body {
   font-family: "Manrope", "Avenir Next", "Trebuchet MS", sans-serif;
   color: var(--text-main);
   background:
-    radial-gradient(circle at 10% 4%, rgba(48, 214, 255, 0.16), transparent 30%),
-    radial-gradient(circle at 85% 8%, rgba(238, 222, 255, 0.64), transparent 35%),
-    linear-gradient(180deg, #fafafa 0%, #f3f6ff 100%);
+    radial-gradient(circle at 10% 4%, rgba(48, 214, 255, 0.24), transparent 32%),
+    radial-gradient(circle at 85% 8%, rgba(238, 222, 255, 0.78), transparent 38%),
+    linear-gradient(180deg, #fafafa 0%, #edf2ff 100%);
 }
 
 h1,
@@ -276,7 +276,7 @@ button {
   z-index: 460;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(189, 238, 255, 0.38);
+  background: linear-gradient(180deg, rgba(238, 222, 255, 0.9), rgba(250, 250, 250, 0.9));
   padding: 16px;
   overflow: hidden;
   transition: width 0.24s ease, box-shadow 0.24s ease;
@@ -294,7 +294,7 @@ button {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%) rotate(90deg);
+  transform: translate(-50%, -50%) rotate(-90deg);
   text-transform: none;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -375,6 +375,13 @@ button {
   width: 100%;
   border-radius: 8px;
   height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(221, 189, 255, 0.62);
+  border-color: #ba82ff;
+  color: #361a54;
+  font-weight: 700;
 }
 
 .form-label {
@@ -628,6 +635,23 @@ button {
 
 .route-pin-svg .pin-center {
   fill: #fafafa;
+}
+
+.picked-pin-marker {
+  overflow: visible;
+}
+
+.picked-pin-marker .marker-wave {
+  top: 42%;
+  width: 19px;
+  height: 19px;
+  border-width: 2px;
+  border-color: rgba(54, 26, 84, 0.92);
+  box-shadow: 0 0 0 2px rgba(186, 130, 255, 0.34);
+}
+
+.picked-wave {
+  border-color: rgba(54, 26, 84, 0.92);
 }
 
 .marker-wave {

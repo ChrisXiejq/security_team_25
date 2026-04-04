@@ -114,6 +114,18 @@ export default function MapPage() {
     []
   );
 
+  const pickedPinWaveIcon = useMemo(
+    () =>
+      L.divIcon({
+        className: "map-pin-marker picked-pin-marker",
+        html: '<span class="marker-wave picked-wave wave-1"></span><span class="marker-wave picked-wave wave-2"></span><span class="marker-wave picked-wave wave-3"></span><svg class="route-pin-svg" viewBox="0 0 24 30" aria-hidden="true"><path class="pin-body" d="M12 1.6C6.9 1.6 2.8 5.7 2.8 10.8c0 6.5 8.4 14.7 9 15.3a.3.3 0 0 0 .4 0c.6-.6 9-8.8 9-15.3 0-5.1-4.1-9.2-9.2-9.2Z"/><circle class="pin-center" cx="12" cy="10.8" r="3.4"/></svg>',
+        iconSize: [26, 38],
+        iconAnchor: [13, 38],
+        popupAnchor: [0, -32],
+      }),
+    []
+  );
+
   const loadLocations = useCallback(async () => {
     try {
       const { data } = await api.get("/locations/safe");
@@ -211,7 +223,7 @@ export default function MapPage() {
     <section className="map-page">
       <div className="map-content">
         <aside className="control-panel">
-          <h3>Routing controls</h3>
+          <h3>Plan Your Route</h3>
           <p className="panel-caption">
             Plan routes between key locations, compare travel estimates, and inspect safe-point coverage on the map in
             real time.
@@ -220,7 +232,7 @@ export default function MapPage() {
           <div className="geo-panel">
             <div className="geo-title">My location</div>
             <p className="geo-help">
-              Uses your browser location (HTTPS or localhost). Shows your marker and an accuracy circle.
+              Uses your browser location to shows your marker and an accuracy circle.
             </p>
             {geoStatus === "pending" ? <p className="geo-muted">Locating...</p> : null}
             {geoStatus === "ok" && myLocation ? (
@@ -242,13 +254,13 @@ export default function MapPage() {
             </button>
           </div>
 
-          <label className="form-label">Start (name)</label>
+          <label className="form-label">Where from</label>
           <input
             value={fromPlace}
             onChange={(e) => setFromPlace(e.target.value)}
             className="text-input compact"
           />
-          <label className="form-label">End (name)</label>
+          <label className="form-label">Where to</label>
           <input
             value={toPlace}
             onChange={(e) => setToPlace(e.target.value)}
@@ -378,7 +390,7 @@ export default function MapPage() {
               : null}
 
             {pickedPoint ? (
-              <Marker position={pickedPoint} icon={routePinIcon}>
+              <Marker position={pickedPoint} icon={pickedPinWaveIcon}>
                 <Popup>
                   Picked point
                   <br />
