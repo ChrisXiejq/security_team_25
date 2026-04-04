@@ -209,6 +209,48 @@ button {
   margin-bottom: 14px;
 }
 
+.geo-panel {
+  border: 1px solid #d3e2ee;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef9ff 100%);
+  padding: 10px;
+  margin-bottom: 14px;
+}
+
+.geo-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.geo-help,
+.geo-muted,
+.geo-ok,
+.geo-error {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  margin: 0 0 8px;
+}
+
+.geo-help,
+.geo-muted {
+  color: var(--text-muted);
+}
+
+.geo-ok {
+  color: var(--text-main);
+}
+
+.geo-error {
+  color: var(--danger);
+}
+
+.geo-btn {
+  width: 100%;
+  border-radius: 8px;
+  height: 34px;
+}
+
 .form-label {
   display: block;
   margin: 0 0 6px;
@@ -377,7 +419,10 @@ button {
   top: 12px;
   z-index: 450;
   display: flex;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: min(72%, 520px);
 }
 
 .map-action-btn {
@@ -452,6 +497,13 @@ button {
   font-size: 0.78rem;
 }
 
+.chat-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .chat-log {
   max-height: 210px;
   overflow: auto;
@@ -501,6 +553,14 @@ button {
 }
 
 .chat-toggle-btn {
+  height: 32px;
+  border-radius: 8px;
+  padding: 0 10px;
+  border-color: #c6deea;
+  font-size: 0.8rem;
+}
+
+.chat-clear-btn {
   height: 32px;
   border-radius: 8px;
   padding: 0 10px;
@@ -649,6 +709,19 @@ button {
   .user-section {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .map-actions {
+    max-width: calc(100% - 24px);
+  }
+
+  .chat-head {
+    flex-wrap: wrap;
+  }
+
+  .chat-head-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   .dashboard-stack {

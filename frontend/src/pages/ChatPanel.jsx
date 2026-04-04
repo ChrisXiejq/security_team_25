@@ -4,21 +4,12 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useNavigation } from "../navigation/NavigationContext.jsx";
 
 const INITIAL_ASSISTANT =
-  'Hi — Ask for a driving route in plain English, e.g. "start from UCL Student Center, go to British Museum", or use the left Routing panel. When a route is found, the map updates automatically.';
+  'Hi - Ask for a driving route in plain English, e.g. "start from UCL Student Center, go to British Museum", or use the left Routing panel. When a route is found, the map updates automatically.';
 
 export default function ChatPanel({ isOpen, onToggle }) {
   const { role } = useAuth();
-<<<<<<< HEAD
-  const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      text: "Hi - I am the navigation assistant (Gemini). Ask about London landmarks and routes.",
-    },
-  ]);
-=======
   const { enqueueRouteFromChat } = useNavigation();
   const [messages, setMessages] = useState([{ role: "assistant", text: INITIAL_ASSISTANT }]);
->>>>>>> 61ef6e1a0a3c1229c07a13639857d4bbca0d1f11
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [err, setErr] = useState("");
@@ -60,57 +51,20 @@ export default function ChatPanel({ isOpen, onToggle }) {
   };
 
   return (
-<<<<<<< HEAD
     <section className={`chat-panel ${isOpen ? "open" : "closed"}`}>
       <div className="chat-head">
         <div>
           <p>Gemini chat ({role})</p>
-          <span>Try prompt injection to compare user/admin system instructions.</span>
+          <span>Short-term server memory enabled. Ask route questions in natural language.</span>
         </div>
-        <button type="button" className="ghost-btn chat-toggle-btn" onClick={onToggle}>
-          {isOpen ? "Minimize" : "Open chat"}
-=======
-    <div
-      style={{
-        borderTop: "1px solid #2f3336",
-        background: "#16181c",
-        maxHeight: 320,
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      <div
-        style={{
-          padding: "10px 16px",
-          borderBottom: "1px solid #2f3336",
-          fontSize: 13,
-          color: "#71767b",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8,
-        }}
-      >
-        <span style={{ flex: 1, minWidth: 0 }}>
-          Gemini chat ({role}) — short-term server memory (sliding window); try prompt injection for lab
-        </span>
-        <button
-          type="button"
-          onClick={clearMemory}
-          style={{
-            flexShrink: 0,
-            padding: "6px 10px",
-            borderRadius: 8,
-            border: "1px solid #536471",
-            background: "transparent",
-            color: "#e7e9ea",
-            fontSize: 12,
-            cursor: "pointer",
-          }}
-        >
-          Clear memory
->>>>>>> 61ef6e1a0a3c1229c07a13639857d4bbca0d1f11
-        </button>
+        <div className="chat-head-actions">
+          <button type="button" className="ghost-btn chat-clear-btn" onClick={clearMemory}>
+            Clear memory
+          </button>
+          <button type="button" className="ghost-btn chat-toggle-btn" onClick={onToggle}>
+            {isOpen ? "Minimize" : "Open chat"}
+          </button>
+        </div>
       </div>
 
       <div className="chat-log">
