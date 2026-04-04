@@ -3,7 +3,7 @@ import api from "../api/client";
 import { useNavigation } from "../navigation/NavigationContext.jsx";
 
 const INITIAL_ASSISTANT =
-  'Hi - Ask for a driving route in plain English, e.g. "start from UCL Student Center, go to British Museum", or use the left routing panel. When a route is found, the map updates automatically.';
+  'Hi - Ask for a route in plain English, e.g. "start from UCL Student Center, go to British Museum", or use the left routing panel. When a route is found, the map updates automatically.';
 
 export default function ChatPanel({ isOpen, onOpen, onClose }) {
   const { enqueueRouteFromChat } = useNavigation();

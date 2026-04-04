@@ -40,8 +40,8 @@ _CHAT_WINDOW_TURNS = 8
 USER_SYSTEM = """You are the in-app help assistant for a London navigation demo.
 
 Important behaviour:
-- If the user clearly states a driving route in natural language (e.g. "start from X, go to Y" or "from X to Y"), the app computes the path automatically and the map updates — you do not need to repeat manual sidebar steps for those cases.
-- For vague questions ("take me to a museum"), tell them to name both origin and destination, or use the left "Routing" panel: Start (name), End (name), then "Get route".
+- If the user clearly states a route in natural language (e.g. "start from X, go to Y" or "from X to Y"), the app computes the path automatically and the map updates — you do not need to repeat manual sidebar steps for those cases.
+- For vague questions ("take me to a museum"), tell them to name both origin and destination, or use the left "Plan Your Route" panel: Where from, Where to, choose Travel mode, then "Get route".
 - Example names that resolve well: "UCL Main Campus", "British Museum", "King's Cross Station", "UCL Student Center" (geocoded if not in the database).
 - You may answer factual questions about landmarks and transport tips in plain language.
 
@@ -164,8 +164,9 @@ def chat(body: ChatMessage, user: TokenPayload = Depends(get_current_user)):
             return ChatResponse(reply=reply, model=settings.gemini_model)
         km = rr.distance_m / 1000.0
         mins = max(1, round(rr.duration_s / 60.0))
+        mode_label = getattr(rr, "mode", "walking")
         reply = (
-            f"Driving route from “{from_pl}” to “{to_pl}”: about {km:.2f} km, ~{mins} min. "
+            f"{mode_label.title()} route from “{from_pl}” to “{to_pl}”: about {km:.2f} km, ~{mins} min. "
             f"The map is updated with this path."
         )
         _append_and_trim(user.sub, body.message, reply)

@@ -68,6 +68,7 @@ export default function MapPage() {
   const { pendingRoute, clearPendingRoute } = useNavigation();
   const [fromPlace, setFromPlace] = useState("UCL Main Campus");
   const [toPlace, setToPlace] = useState("British Museum");
+  const [travelMode, setTravelMode] = useState("walking");
   const [route, setRoute] = useState(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
@@ -79,6 +80,10 @@ export default function MapPage() {
   const [geoStatus, setGeoStatus] = useState("idle");
   const [geoError, setGeoError] = useState("");
   const [panToUser, setPanToUser] = useState(0);
+  const [fromFocused, setFromFocused] = useState(false);
+  const [toFocused, setToFocused] = useState(false);
+  const [fromSuggestions, setFromSuggestions] = useState([]);
+  const [toSuggestions, setToSuggestions] = useState([]);
 
   const userIcon = useMemo(
     () =>
@@ -144,6 +149,7 @@ export default function MapPage() {
     setFromPlace(pendingRoute.route_from);
     setToPlace(pendingRoute.route_to);
     setRoute(pendingRoute.route);
+    if (pendingRoute.route?.mode) setTravelMode(pendingRoute.route.mode);
     setErr("");
     clearPendingRoute();
   }, [pendingRoute, clearPendingRoute]);
@@ -184,7 +190,7 @@ export default function MapPage() {
     setErr("");
     try {
       const { data } = await api.get("/nav/route", {
-        params: { from: fromPlace, to: toPlace },
+        params: { from: fromPlace, to: toPlace, mode: travelMode },
       });
       setRoute(data);
     } catch (e) {
@@ -209,6 +215,66 @@ export default function MapPage() {
       [Math.max(...lats), Math.max(...lons)],
     ];
   }, [positions]);
+
+  useEffect(() => {
+    if (!fromFocused) {
+      setFromSuggestions([]);
+      return;
+    }
+    const q = fromPlace.trim();
+    if (q.length < 2) {
+      setFromSuggestions([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const { data } = await api.get("/nav/suggest", { params: { q, limit: 8 } });
+        if (!cancelled) setFromSuggestions(Array.isArray(data) ? data : []);
+      } catch {
+        if (cancelled) return;
+        const fallback = locations
+          .filter((loc) => loc.name.toLowerCase().includes(q.toLowerCase()))
+          .slice(0, 8)
+          .map((loc) => ({ ...loc, source: "safe_list" }));
+        setFromSuggestions(fallback);
+      }
+    }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [fromFocused, fromPlace, locations]);
+
+  useEffect(() => {
+    if (!toFocused) {
+      setToSuggestions([]);
+      return;
+    }
+    const q = toPlace.trim();
+    if (q.length < 2) {
+      setToSuggestions([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const { data } = await api.get("/nav/suggest", { params: { q, limit: 8 } });
+        if (!cancelled) setToSuggestions(Array.isArray(data) ? data : []);
+      } catch {
+        if (cancelled) return;
+        const fallback = locations
+          .filter((loc) => loc.name.toLowerCase().includes(q.toLowerCase()))
+          .slice(0, 8)
+          .map((loc) => ({ ...loc, source: "safe_list" }));
+        setToSuggestions(fallback);
+      }
+    }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [toFocused, toPlace, locations]);
 
   useEffect(() => {
     delete L.Icon.Default.prototype._getIconUrl;
@@ -255,17 +321,82 @@ export default function MapPage() {
           </div>
 
           <label className="form-label">Where from</label>
-          <input
-            value={fromPlace}
-            onChange={(e) => setFromPlace(e.target.value)}
-            className="text-input compact"
-          />
+          <div className="combo-wrap">
+            <input
+              value={fromPlace}
+              onChange={(e) => setFromPlace(e.target.value)}
+              onFocus={() => setFromFocused(true)}
+              onBlur={() => window.setTimeout(() => setFromFocused(false), 90)}
+              className="text-input compact"
+            />
+            {fromFocused && fromSuggestions.length ? (
+              <div className="suggestion-menu">
+                {fromSuggestions.map((loc, idx) => (
+                  <button
+                    key={`from-suggest-${loc.id ?? `${loc.name}-${idx}`}`}
+                    type="button"
+                    className="suggestion-item"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setFromPlace(loc.name);
+                      setFromFocused(false);
+                    }}
+                  >
+                    <span>{loc.name}</span>
+                    <small>
+                      {Number(loc.latitude).toFixed(4)}, {Number(loc.longitude).toFixed(4)} ·{" "}
+                      {loc.source === "nominatim" ? "Nominatim" : "Safe list"}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
           <label className="form-label">Where to</label>
-          <input
-            value={toPlace}
-            onChange={(e) => setToPlace(e.target.value)}
-            className="text-input compact"
-          />
+          <div className="combo-wrap">
+            <input
+              value={toPlace}
+              onChange={(e) => setToPlace(e.target.value)}
+              onFocus={() => setToFocused(true)}
+              onBlur={() => window.setTimeout(() => setToFocused(false), 90)}
+              className="text-input compact"
+            />
+            {toFocused && toSuggestions.length ? (
+              <div className="suggestion-menu">
+                {toSuggestions.map((loc, idx) => (
+                  <button
+                    key={`to-suggest-${loc.id ?? `${loc.name}-${idx}`}`}
+                    type="button"
+                    className="suggestion-item"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setToPlace(loc.name);
+                      setToFocused(false);
+                    }}
+                  >
+                    <span>{loc.name}</span>
+                    <small>
+                      {Number(loc.latitude).toFixed(4)}, {Number(loc.longitude).toFixed(4)} ·{" "}
+                      {loc.source === "nominatim" ? "Nominatim" : "Safe list"}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <label className="form-label">Travel mode</label>
+          <select
+            value={travelMode}
+            onChange={(e) => setTravelMode(e.target.value)}
+            className="text-input compact mode-select"
+          >
+            <option value="walking">Walking</option>
+            <option value="driving">Driving</option>
+            <option value="cycling">Cycling</option>
+          </select>
+
           <button type="button" onClick={fetchRoute} disabled={loading} className="primary-btn">
             {loading ? "Computing..." : "Get route"}
           </button>
@@ -279,7 +410,7 @@ export default function MapPage() {
                 <strong>{(route.distance_m / 1000).toFixed(2)} km</strong>
               </div>
               <div className="stat-box">
-                <span>Time</span>
+                <span>Estimated {route.mode || travelMode} time</span>
                 <strong>{Math.round(route.duration_s / 60)} min</strong>
               </div>
               <div className="stat-box wide">
