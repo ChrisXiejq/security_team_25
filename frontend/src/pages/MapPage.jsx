@@ -20,7 +20,7 @@ function FitBounds({ bounds }) {
 }
 
 export default function MapPage() {
-  const { logout, isAdmin, role } = useAuth();
+  const { isAdmin } = useAuth();
   const [fromPlace, setFromPlace] = useState("UCL Main Campus");
   const [toPlace, setToPlace] = useState("British Museum");
   const [route, setRoute] = useState(null);
@@ -82,127 +82,79 @@ export default function MapPage() {
   }, []);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-      <header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "12px 20px",
-          borderBottom: "1px solid #2f3336",
-          background: "#16181c",
-        }}
-      >
-        <div>
-          <strong>Map &amp; navigation</strong>
-          <span style={{ marginLeft: 12, color: "#71767b", fontSize: 13 }}>Role: {role}</span>
-        </div>
-        <button
-          type="button"
-          onClick={logout}
-          style={{
-            background: "transparent",
-            border: "1px solid #536471",
-            color: "#e7e9ea",
-            borderRadius: 9999,
-            padding: "8px 16px",
-          }}
-        >
-          Sign out
-        </button>
-      </header>
-
-      <div style={{ display: "flex", flex: 1, minHeight: 0 }}>
-        <aside
-          style={{
-            width: 320,
-            flexShrink: 0,
-            borderRight: "1px solid #2f3336",
-            padding: 16,
-            overflow: "auto",
-            background: "#0f1419",
-          }}
-        >
-          <h2 style={{ margin: "0 0 12px", fontSize: 16 }}>Routing</h2>
-          <p style={{ fontSize: 12, color: "#71767b", margin: "0 0 12px" }}>
+    <section className="map-page">
+      <div className="map-content">
+        <aside className="control-panel">
+          <h3>Routing controls</h3>
+          <p className="panel-caption">
             Place names resolve against SQLite first; OSRM provides the path. If coordinates are corrupted via SQLi,
             routes become wrong.
           </p>
-          <label style={{ fontSize: 12, display: "block", marginBottom: 4 }}>Start (name)</label>
+
+          <label className="form-label">Start (name)</label>
           <input
             value={fromPlace}
             onChange={(e) => setFromPlace(e.target.value)}
-            style={{
-              width: "100%",
-              marginBottom: 12,
-              padding: 8,
-              borderRadius: 8,
-              border: "1px solid #2f3336",
-              background: "#16181c",
-              color: "#e7e9ea",
-            }}
+            className="text-input compact"
           />
-          <label style={{ fontSize: 12, display: "block", marginBottom: 4 }}>End (name)</label>
+          <label className="form-label">End (name)</label>
           <input
             value={toPlace}
             onChange={(e) => setToPlace(e.target.value)}
-            style={{
-              width: "100%",
-              marginBottom: 12,
-              padding: 8,
-              borderRadius: 8,
-              border: "1px solid #2f3336",
-              background: "#16181c",
-              color: "#e7e9ea",
-            }}
+            className="text-input compact"
           />
           <button
             type="button"
             onClick={fetchRoute}
             disabled={loading}
-            style={{
-              width: "100%",
-              padding: "10px 12px",
-              borderRadius: 9999,
-              border: "none",
-              background: "#1d9bf0",
-              color: "#fff",
-              fontWeight: 600,
-              marginBottom: 12,
-            }}
+            className="primary-btn"
           >
-            {loading ? "Computing…" : "Get route"}
+            {loading ? "Computing..." : "Get route"}
           </button>
-          {err ? <p style={{ color: "#f4212e", fontSize: 13 }}>{err}</p> : null}
+
+          {err ? <p className="error-text">{err}</p> : null}
+
           {route ? (
-            <div style={{ fontSize: 13, color: "#e7e9ea", lineHeight: 1.6 }}>
-              <div>Distance: {(route.distance_m / 1000).toFixed(2)} km</div>
-              <div>Time: {Math.round(route.duration_s / 60)} min</div>
-              <div style={{ color: "#71767b", marginTop: 8 }}>Resolution: {route.source}</div>
+            <div className="route-stats">
+              <div className="stat-box">
+                <span>Distance</span>
+                <strong>{(route.distance_m / 1000).toFixed(2)} km</strong>
+              </div>
+              <div className="stat-box">
+                <span>Time</span>
+                <strong>{Math.round(route.duration_s / 60)} min</strong>
+              </div>
+              <div className="stat-box wide">
+                <span>Resolution source</span>
+                <strong>{route.source}</strong>
+              </div>
             </div>
           ) : null}
 
-          <h3 style={{ margin: "20px 0 8px", fontSize: 14 }}>Locations (safe list)</h3>
-          <ul style={{ paddingLeft: 18, margin: 0, fontSize: 12, color: "#71767b" }}>
+          <h4>Locations (safe list)</h4>
+          <ul className="location-list">
             {locations.map((loc) => (
-              <li key={loc.id} style={{ marginBottom: 4 }}>
-                {loc.name} — {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
+              <li key={loc.id}>
+                <span className="location-name">{loc.name}</span>
+                <span className="location-coord">
+                  {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
+                </span>
               </li>
             ))}
           </ul>
 
           {isAdmin ? (
-            <p style={{ fontSize: 11, color: "#536471", marginTop: 16 }}>
+            <p className="admin-note">
               Admins can use `/api/locations/coords`, `/api/locations/import-batch`, etc. (see backend) for SQLi labs.
             </p>
           ) : null}
         </aside>
 
-        <div style={{ flex: 1, position: "relative" }}>
+        <div className="map-stage">
           <MapContainer
             center={defaultCenter}
             zoom={defaultZoom}
-            style={{ height: "100%", width: "100%" }}
+            className="leaflet-map"
             scrollWheelZoom
           >
             <TileLayer
@@ -211,7 +163,7 @@ export default function MapPage() {
             />
             {positions.length > 0 ? (
               <>
-                <Polyline positions={positions} pathOptions={{ color: "#1d9bf0", weight: 5 }} />
+                <Polyline positions={positions} pathOptions={{ color: "#993bff", weight: 5 }} />
                 <FitBounds bounds={bounds} />
                 <Marker position={positions[0]}>
                   <Popup>Start</Popup>
@@ -222,8 +174,13 @@ export default function MapPage() {
               </>
             ) : null}
           </MapContainer>
+
+          <div className="map-overlay">
+            <p>Live map canvas</p>
+            <span>Pan, zoom, and inspect route markers directly.</span>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -3,47 +3,6 @@ import { useNavigate } from "react-router-dom";
 import api from "../api/client";
 import { useAuth } from "../auth/AuthContext.jsx";
 
-const styles = {
-  wrap: {
-    minHeight: "100vh",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-  },
-  card: {
-    width: "100%",
-    maxWidth: 400,
-    background: "#16181c",
-    borderRadius: 12,
-    padding: 32,
-    border: "1px solid #2f3336",
-  },
-  title: { margin: "0 0 8px", fontSize: 22 },
-  sub: { margin: "0 0 24px", color: "#71767b", fontSize: 14 },
-  label: { display: "block", marginBottom: 6, fontSize: 13, color: "#e7e9ea" },
-  input: {
-    width: "100%",
-    padding: "10px 12px",
-    borderRadius: 8,
-    border: "1px solid #2f3336",
-    background: "#0f1419",
-    color: "#e7e9ea",
-    marginBottom: 16,
-  },
-  btn: {
-    width: "100%",
-    padding: "12px 16px",
-    borderRadius: 9999,
-    border: "none",
-    background: "#1d9bf0",
-    color: "#fff",
-    fontWeight: 600,
-  },
-  err: { color: "#f4212e", fontSize: 14, marginTop: 12 },
-  hint: { marginTop: 20, fontSize: 12, color: "#71767b", lineHeight: 1.5 },
-};
-
 export default function Login() {
   const [username, setUsername] = useState("alice");
   const [password, setPassword] = useState("alice123");
@@ -64,35 +23,38 @@ export default function Login() {
   };
 
   return (
-    <div style={styles.wrap}>
-      <div style={styles.card}>
-        <h1 style={styles.title}>Navigation demo</h1>
-        <p style={styles.sub}>JWT auth · coursework lab (intentional vulnerabilities)</p>
+    <div className="login-page">
+      <div className="login-card reveal reveal-delay-1">
+        <p className="eyebrow">Security Coursework UI</p>
+        <h1>Urban route command center</h1>
+        <p className="login-subtitle">JWT auth, map routing, and chatbot panel for vulnerability testing labs.</p>
+
         <form onSubmit={onSubmit}>
-          <label style={styles.label}>Username</label>
+          <label className="form-label">Username</label>
           <input
-            style={styles.input}
+            className="text-input"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoComplete="username"
           />
-          <label style={styles.label}>Password</label>
+          <label className="form-label">Password</label>
           <input
-            style={styles.input}
+            className="text-input"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
           />
-          <button type="submit" style={styles.btn}>
+          <button type="submit" className="primary-btn">
             Sign in
           </button>
         </form>
-        {error ? <p style={styles.err}>{error}</p> : null}
-        <p style={styles.hint}>
-          Demo: alice / alice123 (user), admin / admin123 (admin). Login has no rate limiting for brute-force
-          coursework.
-        </p>
+        {error ? <p className="error-text">{error}</p> : null}
+
+        <div className="credential-hint">
+          <p>Demo users: alice / alice123 and admin / admin123.</p>
+          <p>Lab note: this login intentionally has no brute-force protection.</p>
+        </div>
       </div>
     </div>
   );

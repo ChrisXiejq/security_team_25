@@ -11,10 +11,26 @@ function PrivateRoute({ children }) {
 }
 
 function Layout() {
+  const { role, logout } = useAuth();
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }}>
-      <MapPage />
-      <ChatPanel />
+    <div className="app-shell">
+      <header className="top-nav">
+        <div className="brand-slot">
+          <span className="brand-mark" />
+          <strong>App Name Placeholder</strong>
+        </div>
+        <div className="user-section">
+          <span className="user-role">User: {role}</span>
+          <button type="button" onClick={logout} className="ghost-btn top-nav-btn">
+            Sign out
+          </button>
+        </div>
+      </header>
+      <div className="dashboard-stack">
+        <MapPage />
+        <ChatPanel />
+      </div>
     </div>
   );
 }
