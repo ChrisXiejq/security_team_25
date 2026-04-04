@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
 import { NavigationProvider } from "./navigation/NavigationContext.jsx";
@@ -18,7 +18,9 @@ function Layout() {
   const { username, logout } = useAuth();
   const [avatarUrl, setAvatarUrl] = useState(() => localStorage.getItem(AVATAR_KEY) || "");
   const avatarInputRef = useRef(null);
+  const userMenuRef = useRef(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const onPickAvatar = (e) => {
     const file = e.target.files?.[0];
@@ -35,6 +37,17 @@ function Layout() {
 
   const avatarFallback = (username?.trim()?.[0] || "U").toUpperCase();
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event) => {
+      if (!userMenuRef.current?.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => window.removeEventListener("pointerdown", onPointerDown);
+  }, [menuOpen]);
+
   return (
     <div className="app-shell">
       <header className="top-nav">
@@ -42,12 +55,13 @@ function Layout() {
           <span className="brand-mark" />
           <strong>App Name Placeholder</strong>
         </div>
-        <div className="user-section">
+        <div className="user-section" ref={userMenuRef}>
+          <span className="user-name">{username}</span>
           <button
             type="button"
             className="avatar-btn"
             onClick={() => avatarInputRef.current?.click()}
-            title="Upload custom avatar"
+            title="Change avatar"
           >
             {avatarUrl ? (
               <img src={avatarUrl} alt={`${username} avatar`} className="avatar-img" />
@@ -55,6 +69,33 @@ function Layout() {
               <span className="avatar-fallback">{avatarFallback}</span>
             )}
           </button>
+          <button
+            type="button"
+            className="settings-btn"
+            onClick={() => setMenuOpen((v) => !v)}
+            title="Open settings"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+          >
+            <span className="gear-symbol" aria-hidden="true">
+              ⚙
+            </span>
+          </button>
+          {menuOpen ? (
+            <div className="user-menu" role="menu">
+              <div className="menu-user">{username}</div>
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  setMenuOpen(false);
+                }}
+                className="menu-item danger"
+              >
+                Sign out
+              </button>
+            </div>
+          ) : null}
           <input
             ref={avatarInputRef}
             type="file"
@@ -62,15 +103,11 @@ function Layout() {
             className="avatar-input"
             onChange={onPickAvatar}
           />
-          <span className="user-role">{username}</span>
-          <button type="button" onClick={logout} className="ghost-btn top-nav-btn">
-            Sign out
-          </button>
         </div>
       </header>
       <div className="dashboard-stack">
         <MapPage />
-        <ChatPanel isOpen={chatOpen} onToggle={() => setChatOpen((v) => !v)} />
+        <ChatPanel isOpen={chatOpen} onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)} />
       </div>
     </div>
   );

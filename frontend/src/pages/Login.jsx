@@ -25,11 +25,13 @@ export default function Login() {
   return (
     <div className="login-page">
       <div className="login-card reveal reveal-delay-1">
-        <p className="eyebrow">Security Coursework UI</p>
-        <h1>Urban route command center</h1>
-        <p className="login-subtitle">JWT auth, map routing, and chatbot panel for vulnerability testing labs.</p>
+        <p className="eyebrow">ELEC0138: Security and Privacy team 25</p>
+        <h1>App Name Placeholder</h1>
+        <p className="login-subtitle">
+          A smart navigation app with AI route assistance, safe-point awareness, and interactive place exploration.
+        </p>
 
-        <form onSubmit={onSubmit}>
+        <form onSubmit={onSubmit} className="login-form">
           <label className="form-label">Username</label>
           <input
             className="text-input"
@@ -53,7 +55,6 @@ export default function Login() {
 
         <div className="credential-hint">
           <p>Demo users: alice / alice123 and admin / admin123.</p>
-          <p>Lab note: this login intentionally has no brute-force protection.</p>
         </div>
       </div>
     </div>

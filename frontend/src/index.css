@@ -77,7 +77,7 @@ button {
 
 .top-nav {
   position: absolute;
-  top: 12px;
+  top: 6px;
   left: 12px;
   right: 12px;
   z-index: 900;
@@ -114,20 +114,21 @@ button {
 }
 
 .user-section {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 0;
+  gap: 8px;
+  min-width: auto;
   justify-content: flex-end;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--mask-white);
   box-shadow: var(--shadow-soft);
   pointer-events: auto;
 }
 
-.user-role {
+.user-name {
   display: inline-flex;
   align-items: center;
   height: 34px;
@@ -144,13 +145,86 @@ button {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid #c7d9e8;
-  background: var(--white);
+  border: 1px solid #b8d8ea;
+  background: rgba(250, 250, 250, 0.92);
   overflow: hidden;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: var(--shadow-soft);
+}
+
+.avatar-btn:hover {
+  border-color: #8fc8e4;
+}
+
+.user-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 170px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(250, 250, 250, 0.96);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  z-index: 920;
+}
+
+.menu-user {
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+  border-bottom: 1px solid #e2e4f1;
+  background: rgba(250, 250, 250, 0.9);
+}
+
+.menu-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 10px 12px;
+  color: var(--text-main);
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
+.menu-item:hover {
+  background: rgba(189, 238, 255, 0.42);
+}
+
+.menu-item.danger {
+  color: #7a2142;
+  border-top: 1px solid #e2e4f1;
+}
+
+.menu-item.danger:hover {
+  background: rgba(221, 189, 255, 0.35);
+}
+
+.settings-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #c7d9e8;
+  background: rgba(250, 250, 250, 0.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.gear-symbol {
+  line-height: 1;
+  font-size: 16px;
+  color: #5f5079;
+}
+
+.settings-btn:hover {
+  border-color: #8fc8e4;
 }
 
 .avatar-img {
@@ -202,9 +276,9 @@ button {
   z-index: 460;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(189, 238, 255, 0.3);
+  background: rgba(189, 238, 255, 0.38);
   padding: 16px;
-  overflow: auto;
+  overflow: hidden;
   transition: width 0.24s ease, box-shadow 0.24s ease;
 }
 
@@ -212,20 +286,21 @@ button {
 .control-panel:focus-within {
   width: 360px;
   box-shadow: var(--shadow-soft);
+  overflow: auto;
 }
 
 .control-panel::before {
-  content: "Routing";
+  content: "Poke me";
   position: absolute;
-  left: 10px;
+  left: 50%;
   top: 50%;
-  transform: translateY(-50%) rotate(-90deg);
-  transform-origin: center;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--dark-purple);
+  transform: translate(-50%, -50%) rotate(90deg);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #2f174a;
 }
 
 .control-panel > * {
@@ -241,6 +316,11 @@ button {
 .control-panel:hover::before,
 .control-panel:focus-within::before {
   opacity: 0;
+}
+
+.control-panel:not(:hover):not(:focus-within)::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 .control-panel h3 {
@@ -490,12 +570,23 @@ button {
   background: transparent;
   border: none;
   position: relative;
-  width: 20px;
-  height: 20px;
+}
+
+.user-marker {
+  width: 28px;
+  height: 28px;
+}
+
+.safe-marker {
+  width: 18px;
+  height: 18px;
 }
 
 .map-dot {
-  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -507,11 +598,7 @@ button {
   width: 16px;
   height: 16px;
   background: #30d6ff;
-  box-shadow: 0 0 0 3px rgba(48, 214, 255, 0.26);
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 3px rgba(48, 214, 255, 0.35);
   z-index: 3;
 }
 
@@ -520,28 +607,51 @@ button {
   box-shadow: 0 0 0 2px rgba(153, 59, 255, 0.24);
 }
 
-.picked-dot {
-  background: #361a54;
-  box-shadow: 0 0 0 2px rgba(186, 130, 255, 0.28);
+.map-pin-marker {
+  width: 26px;
+  height: 38px;
+  background: transparent;
+  border: none;
 }
 
-.user-wave {
+.route-pin-svg {
+  display: block;
+  width: 26px;
+  height: 38px;
+}
+
+.route-pin-svg .pin-body {
+  fill: #361a54;
+  stroke: #2b153f;
+  stroke-width: 1.2;
+}
+
+.route-pin-svg .pin-center {
+  fill: #fafafa;
+}
+
+.marker-wave {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 22px;
-  height: 22px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: 2px solid rgba(48, 214, 255, 0.46);
-  transform: translate(-50%, -50%) scale(2.2);
-  animation: inward-wave 1.8s ease-in-out infinite;
+  border: 4px solid rgba(48, 214, 255, 0.88);
+  box-shadow: 0 0 0 2px rgba(250, 250, 250, 0.36);
+  transform: translate(-50%, -50%) scale(2.35);
+  animation: inward-wave 1.35s ease-in-out infinite;
 }
 
-.user-wave.wave-2 {
+.user-wave {
+  border-color: rgba(48, 214, 255, 0.88);
+}
+
+.wave-2 {
   animation-delay: 0.6s;
 }
 
-.user-wave.wave-3 {
+.wave-3 {
   animation-delay: 1.2s;
 }
 
@@ -554,6 +664,23 @@ button {
   background: rgba(250, 250, 250, 0.92);
   padding: 8px 10px;
   max-width: 290px;
+}
+
+.map-stage .leaflet-top.leaflet-right {
+  right: 12px;
+  top: 46px;
+}
+
+.map-stage .leaflet-top.leaflet-right .leaflet-control {
+  margin: 0;
+}
+
+.map-stage .leaflet-top.leaflet-left .leaflet-control-zoom {
+  display: none !important;
+}
+
+.map-stage .leaflet-top.leaflet-left {
+  display: none !important;
 }
 
 .map-overlay p {
@@ -573,8 +700,8 @@ button {
 .chat-panel {
   position: absolute;
   right: 12px;
-  bottom: 12px;
-  width: min(430px, calc(100% - 24px));
+  bottom: 58px;
+  width: min(560px, calc(100% - 24px));
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -612,7 +739,8 @@ button {
 }
 
 .chat-log {
-  max-height: 280px;
+  min-height: 360px;
+  max-height: 620px;
   overflow: auto;
   padding: 12px;
   display: flex;
@@ -681,10 +809,14 @@ button {
 }
 
 .chat-panel.closed {
-  width: 300px;
+  width: 420px;
+  cursor: pointer;
 }
 
-.chat-panel.closed .chat-head span,
+.chat-panel.closed .chat-head {
+  cursor: pointer;
+}
+
 .chat-panel.closed .chat-clear-btn {
   display: none;
 }
@@ -737,6 +869,15 @@ button {
   line-height: 1.45;
 }
 
+.login-form {
+  display: grid;
+  gap: 8px;
+}
+
+.login-form .primary-btn {
+  margin-top: 10px;
+}
+
 .credential-hint {
   margin-top: 14px;
   color: var(--text-muted);
@@ -774,11 +915,11 @@ button {
 
 @keyframes inward-wave {
   0% {
-    transform: translate(-50%, -50%) scale(2.2);
+    transform: translate(-50%, -50%) scale(2.35);
     opacity: 0;
   }
   35% {
-    opacity: 0.42;
+    opacity: 0.9;
   }
   100% {
     transform: translate(-50%, -50%) scale(1);
@@ -816,6 +957,7 @@ button {
     border-top: 1px solid var(--line);
     border-radius: 0;
     box-shadow: none;
+    overflow: auto;
   }
 
   .control-panel::before {
@@ -844,7 +986,7 @@ button {
   .top-nav {
     left: 10px;
     right: 10px;
-    top: 10px;
+    top: 6px;
   }
 
   .user-section {
@@ -877,7 +1019,7 @@ button {
     padding: 52px 10px 10px;
   }
 
-  .user-role {
+  .user-name {
     display: none;
   }
 

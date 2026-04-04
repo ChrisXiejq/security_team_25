@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Circle, MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
+import { Circle, MapContainer, Marker, Polyline, Popup, TileLayer, ZoomControl, useMap } from "react-leaflet";
 import L from "leaflet";
 import api from "../api/client";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -83,10 +83,10 @@ export default function MapPage() {
   const userIcon = useMemo(
     () =>
       L.divIcon({
-        className: "map-dot-wrapper",
-        html: '<span class="user-wave wave-1"></span><span class="user-wave wave-2"></span><span class="user-wave wave-3"></span><span class="map-dot user-dot"></span>',
-        iconSize: [20, 20],
-        iconAnchor: [10, 10],
+        className: "map-dot-wrapper user-marker",
+        html: '<span class="marker-wave user-wave wave-1"></span><span class="marker-wave user-wave wave-2"></span><span class="marker-wave user-wave wave-3"></span><span class="map-dot user-dot"></span>',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
       }),
     []
   );
@@ -94,7 +94,7 @@ export default function MapPage() {
   const safeIcon = useMemo(
     () =>
       L.divIcon({
-        className: "map-dot-wrapper",
+        className: "map-dot-wrapper safe-marker",
         html: '<span class="map-dot safe-dot"></span>',
         iconSize: [18, 18],
         iconAnchor: [9, 9],
@@ -102,13 +102,14 @@ export default function MapPage() {
     []
   );
 
-  const pickedIcon = useMemo(
+  const routePinIcon = useMemo(
     () =>
       L.divIcon({
-        className: "map-dot-wrapper",
-        html: '<span class="map-dot picked-dot"></span>',
-        iconSize: [18, 18],
-        iconAnchor: [9, 9],
+        className: "map-pin-marker",
+        html: '<svg class="route-pin-svg" viewBox="0 0 24 30" aria-hidden="true"><path class="pin-body" d="M12 1.6C6.9 1.6 2.8 5.7 2.8 10.8c0 6.5 8.4 14.7 9 15.3a.3.3 0 0 0 .4 0c.6-.6 9-8.8 9-15.3 0-5.1-4.1-9.2-9.2-9.2Z"/><circle class="pin-center" cx="12" cy="10.8" r="3.4"/></svg>',
+        iconSize: [26, 38],
+        iconAnchor: [13, 38],
+        popupAnchor: [0, -32],
       }),
     []
   );
@@ -212,8 +213,8 @@ export default function MapPage() {
         <aside className="control-panel">
           <h3>Routing controls</h3>
           <p className="panel-caption">
-            Place names resolve against SQLite first; OSRM provides the path. If coordinates are corrupted via SQLi,
-            routes become wrong.
+            Plan routes between key locations, compare travel estimates, and inspect safe-point coverage on the map in
+            real time.
           </p>
 
           <div className="geo-panel">
@@ -296,7 +297,7 @@ export default function MapPage() {
 
           {isAdmin ? (
             <p className="admin-note">
-              Admins can use `/api/locations/coords`, `/api/locations/import-batch`, etc. (see backend) for SQLi labs.
+              Admin tools can update location datasets and coordinates to keep navigation results accurate.
             </p>
           ) : null}
         </aside>
@@ -318,11 +319,18 @@ export default function MapPage() {
             </button>
           </div>
 
-          <MapContainer center={defaultCenter} zoom={defaultZoom} className="leaflet-map" scrollWheelZoom>
+          <MapContainer
+            center={defaultCenter}
+            zoom={defaultZoom}
+            className="leaflet-map"
+            scrollWheelZoom
+            zoomControl={false}
+          >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
+            <ZoomControl position="topright" />
 
             {myLocation ? (
               <>
@@ -346,12 +354,12 @@ export default function MapPage() {
 
             {positions.length > 0 ? (
               <>
-                <Polyline positions={positions} pathOptions={{ color: "#993bff", weight: 5 }} />
+                <Polyline positions={positions} pathOptions={{ color: "#30d6ff", weight: 5 }} />
                 <FitBounds bounds={bounds} />
-                <Marker position={positions[0]}>
+                <Marker position={positions[0]} icon={routePinIcon}>
                   <Popup>Start</Popup>
                 </Marker>
-                <Marker position={positions[positions.length - 1]}>
+                <Marker position={positions[positions.length - 1]} icon={routePinIcon}>
                   <Popup>End</Popup>
                 </Marker>
               </>
@@ -370,7 +378,7 @@ export default function MapPage() {
               : null}
 
             {pickedPoint ? (
-              <Marker position={pickedPoint} icon={pickedIcon}>
+              <Marker position={pickedPoint} icon={routePinIcon}>
                 <Popup>
                   Picked point
                   <br />

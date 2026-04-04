@@ -1,13 +1,11 @@
 import { useState } from "react";
 import api from "../api/client";
-import { useAuth } from "../auth/AuthContext.jsx";
 import { useNavigation } from "../navigation/NavigationContext.jsx";
 
 const INITIAL_ASSISTANT =
-  'Hi - Ask for a driving route in plain English, e.g. "start from UCL Student Center, go to British Museum", or use the left Routing panel. When a route is found, the map updates automatically.';
+  'Hi - Ask for a driving route in plain English, e.g. "start from UCL Student Center, go to British Museum", or use the left routing panel. When a route is found, the map updates automatically.';
 
-export default function ChatPanel({ isOpen, onToggle }) {
-  const { role } = useAuth();
+export default function ChatPanel({ isOpen, onOpen, onClose }) {
   const { enqueueRouteFromChat } = useNavigation();
   const [messages, setMessages] = useState([{ role: "assistant", text: INITIAL_ASSISTANT }]);
   const [input, setInput] = useState("");
@@ -51,18 +49,23 @@ export default function ChatPanel({ isOpen, onToggle }) {
   };
 
   return (
-    <section className={`chat-panel ${isOpen ? "open" : "closed"}`}>
+    <section
+      className={`chat-panel ${isOpen ? "open" : "closed"}`}
+      onMouseEnter={onOpen}
+      onMouseLeave={onClose}
+      onFocusCapture={onOpen}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) onClose();
+      }}
+    >
       <div className="chat-head">
         <div>
-          <p>Gemini chat ({role})</p>
-          <span>Short-term server memory enabled. Ask route questions in natural language.</span>
+          <p>Navigation Bot 🤖</p>
+          <span>Hi, I'm Navigation Bot, chat with me! try ask me anything！👋</span>
         </div>
         <div className="chat-head-actions">
           <button type="button" className="ghost-btn chat-clear-btn" onClick={clearMemory}>
             Clear memory
-          </button>
-          <button type="button" className="ghost-btn chat-toggle-btn" onClick={onToggle}>
-            {isOpen ? "Minimize" : "Open chat"}
           </button>
         </div>
       </div>
