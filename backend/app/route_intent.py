@@ -1,9 +1,11 @@
 """Heuristic extraction of start/end place names from natural language (chat auto-route)."""
 
+from typing import Optional, Tuple
+
 import re
 
 
-def extract_route_places(message: str) -> tuple[str | None, str | None]:
+def extract_route_places(message: str) -> Tuple[Optional[str], Optional[str]]:
     """
     Returns (from_place, to_place) when the message looks like a route request.
     Examples:
