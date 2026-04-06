@@ -30,7 +30,9 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def create_access_token(username: str, role: str) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
+    expire = datetime.now(timezone.utc) + timedelta(
+        minutes=settings.access_token_expire_minutes
+    )
     payload = {"sub": username, "role": role, "exp": expire}
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
@@ -40,14 +42,31 @@ def login(body: LoginBody) -> TokenResponse:
     # Intentionally no rate limiting / lockout — enables brute-force coursework demos.
     conn = get_connection()
     try:
-        row = conn.execute(
-            "SELECT username, password_hash, role FROM users WHERE username = ?",
-            (body.username,),
-        ).fetchone()
+        if settings.sql_injection_protection:
+            # Safe mode: parameterized query + bcrypt password verification.
+            row = conn.execute(
+                "SELECT username, password_hash, role FROM users WHERE username = ?",
+                (body.username,),
+            ).fetchone()
+            if row is None or not verify_password(body.password, row["password_hash"]):
+                raise HTTPException(status_code=401, detail="Invalid credentials")
+        else:
+            # Lab-only vulnerable mode: raw SQL string concatenation.
+            # This intentionally allows SQL injection in username/password fields.
+            sql_raw = (
+                "SELECT username, password_hash, role FROM users "
+                f"WHERE username = '{body.username}' AND password_hash = '{body.password}'"
+            )
+            row = conn.execute(sql_raw).fetchone()
+            if row is None:
+                raise HTTPException(status_code=401, detail="Invalid credentials")
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Login query error: {e!s}") from e
     finally:
         conn.close()
-    if row is None or not verify_password(body.password, row["password_hash"]):
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+
     token = create_access_token(row["username"], row["role"])
     return TokenResponse(access_token=token, role=row["role"])
 

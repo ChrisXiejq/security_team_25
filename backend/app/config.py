@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     database_path: str = "./data/app.db"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
+    # Toggle for coursework SQL injection demo in the login endpoint.
+    # True: safe parameterized query + bcrypt verification.
+    # False: intentionally unsafe string-concatenated SQL login.
+    sql_injection_protection: bool = False
     # When True (coursework default): enables (1) mis-scoped admin text in system_instruction
     # and (2) unsafe server-side exfiltration path when user messages match heuristics.
     # Set False for proper RBAC and no lab-only leak behaviour.

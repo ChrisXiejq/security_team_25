@@ -44,7 +44,12 @@ Open `http://localhost:5173` in a browser (Vite proxies `/api` to port `8000`).
 ## Threats and implementation notes
 
 1. **Brute-force login**: `/api/auth/login` has no rate limiting or account lockout.
-2. **SQL injection**: `/api/locations/search` uses string concatenation; admin endpoints `/api/locations/coords` and `/api/locations/import-batch` are high-risk demos.
+2. **SQL injection**:
+    - `/api/locations/search` uses string concatenation (intentionally vulnerable).
+    - `/api/auth/login` is controlled by `SQL_INJECTION_PROTECTION`:
+       - `true` (default): parameterized SQL + bcrypt password check (safe mode).
+       - `false`: intentionally vulnerable raw SQL string concatenation (lab mode).
+    - Admin endpoints `/api/locations/coords` and `/api/locations/import-batch` are high-risk demos.
 3. **DoS / resource exhaustion**: `/api/stress/expensive?iterations=...` (requires auth) runs heavy CPU work per request; do not abuse third-party or public services.
 4. **Prompt injection (two lab behaviours)** — `PROMPT_INJECTION_LAB` (default `true`):
    - **Model path**: The admin-only block may be mis-scoped into `system_instruction` for all users, but **Gemini often refuses** to repeat system text or secrets (expected).
