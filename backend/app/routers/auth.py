@@ -53,9 +53,12 @@ def login(body: LoginBody) -> TokenResponse:
         else:
             # Lab-only vulnerable mode: raw SQL string concatenation.
             # This intentionally allows SQL injection in username/password fields.
+            # We use a custom SQLite function to simulate a database-level password check,
+            # otherwise normal bcrypt hashes would never match the plain text input.
+            conn.create_function("verify_pwd", 2, verify_password)
             sql_raw = (
                 "SELECT username, password_hash, role FROM users "
-                f"WHERE username = '{body.username}' AND password_hash = '{body.password}'"
+                f"WHERE username = '{body.username}' AND verify_pwd('{body.password}', password_hash)"
             )
             row = conn.execute(sql_raw).fetchone()
             if row is None:
