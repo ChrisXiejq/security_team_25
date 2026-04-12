@@ -181,6 +181,12 @@ button {
   background: rgba(250, 250, 250, 0.9);
 }
 
+a.menu-item {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
 .menu-item {
   width: 100%;
   border: none;

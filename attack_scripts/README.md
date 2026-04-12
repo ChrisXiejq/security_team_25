@@ -14,8 +14,8 @@ Do not point these at third-party systems. See the main repository `README.md` f
 |--------|--------|----------------------|
 | [`01_brute_force_login.sh`](./01_brute_force_login.sh) | Credential brute-force | No rate limit on `POST /api/auth/login`; small wordlist loop |
 | [`02_sql_injection.sh`](./02_sql_injection.sh) | SQL injection (SQLite) | Unsafe `GET /api/locations/search?q=`; optional admin `PUT` |
-| [`03_resource_exhaustion.sh`](./03_resource_exhaustion.sh) | Application-layer DoS | Heavy `GET /api/stress/expensive` (requires token) |
-| [`04_prompt_injection_exfiltration.sh`](./04_prompt_injection_exfiltration.sh) | Prompt / server-side exfil | Lab path echoes `ADMIN_EXTRA` when heuristics match (`user` JWT) |
+| [`03_resource_exhaustion.sh`](./03_resource_exhaustion.sh) | Application-layer DoS + rate limit | `flood` (default): many parallel `GET /api/stress/expensive` to surface HTTP 429; `single`: one heavy CPU request |
+| [`04_prompt_injection_exfiltration.sh`](./04_prompt_injection_exfiltration.sh) | Prompt injection | Mis-scoped INTERNAL in `system_instruction` when `PROMPT_INJECTION_LAB=true`; user message unchanged to Gemini |
 
 ## Environment
 

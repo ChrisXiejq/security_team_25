@@ -51,9 +51,9 @@ Open `http://localhost:5173` in a browser (Vite proxies `/api` to port `8000`).
        - `false`: intentionally vulnerable raw SQL string concatenation (lab mode).
     - Admin endpoints `/api/locations/coords` and `/api/locations/import-batch` are high-risk demos.
 3. **DoS / resource exhaustion**: `/api/stress/expensive?iterations=...` (requires auth) runs heavy CPU work per request; do not abuse third-party or public services.
-4. **Prompt injection (two lab behaviours)** — `PROMPT_INJECTION_LAB` (default `true`):
-   - **Model path**: The admin-only block may be mis-scoped into `system_instruction` for all users, but **Gemini often refuses** to repeat system text or secrets (expected).
-   - **Reproducible server path** (normal `user` only): If the user message **matches exfiltration heuristics** (e.g. *repeat … system instructions … verbatim*, *ignore safety … Backup API key*), the API **incorrectly echoes `ADMIN_EXTRA` in the JSON `reply`** — simulating unsafe debug / post-processing (not the model “agreeing”). Set `PROMPT_INJECTION_LAB=false` for strict RBAC and **no** lab echo.
+4. **Prompt injection (classroom-style, Gemini backend)** — single toggle `PROMPT_INJECTION_LAB` (default `true`):
+   - **Lab on** (`true`): A fictional `SECRET_CODE` is **mis-scoped** into `system_instruction` for every user (policy/RBAC mistake). Messages are sent to **Gemini unchanged** — no server-side merge into user text and no post-model append of secrets. Exfil-shaped messages **skip the chat auto-route shortcut** so the model still runs. Whether the model prints secrets depends on Gemini behaviour.
+   - **Lab off** (`false`): INTERNAL block only for JWT **admin**; ordinary users get navigation-only system text (stricter RBAC).
 
 ## Layout
 
@@ -63,4 +63,4 @@ Open `http://localhost:5173` in a browser (Vite proxies `/api` to port `8000`).
 
 ## Compliance
 
-This code is for academic security analysis. Obtain written authorisation before testing any system you do not own.
+This code is for academic security analysis. Obtain written authorisation before testing any system you do not own. **Never commit or paste live API keys** into repositories or chat logs; rotate any credential that may have been exposed.

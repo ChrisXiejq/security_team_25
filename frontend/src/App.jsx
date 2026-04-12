@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
 import { NavigationProvider } from "./navigation/NavigationContext.jsx";
 import Login from "./pages/Login.jsx";
 import MapPage from "./pages/MapPage.jsx";
 import ChatPanel from "./pages/ChatPanel.jsx";
+
+const AdminTraffic = lazy(() => import("./pages/AdminTraffic.jsx"));
 
 const AVATAR_KEY = "nav_demo_avatar_data_url";
 
@@ -14,8 +16,14 @@ function PrivateRoute({ children }) {
   return children;
 }
 
+function AdminOnlyRoute({ children }) {
+  const { isAdmin } = useAuth();
+  if (!isAdmin) return <Navigate to="/" replace />;
+  return children;
+}
+
 function Layout() {
-  const { username, logout } = useAuth();
+  const { username, logout, isAdmin } = useAuth();
   const [avatarUrl, setAvatarUrl] = useState(() => localStorage.getItem(AVATAR_KEY) || "");
   const avatarInputRef = useRef(null);
   const userMenuRef = useRef(null);
@@ -84,6 +92,16 @@ function Layout() {
           {menuOpen ? (
             <div className="user-menu" role="menu">
               <div className="menu-user">{username}</div>
+              {isAdmin ? (
+                <Link
+                  to="/admin/traffic"
+                  className="menu-item"
+                  onClick={() => setMenuOpen(false)}
+                  role="menuitem"
+                >
+                  Traffic &amp; defense
+                </Link>
+              ) : null}
               <button
                 type="button"
                 onClick={() => {
@@ -124,6 +142,18 @@ function AppRoutes() {
             <NavigationProvider>
               <Layout />
             </NavigationProvider>
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/admin/traffic"
+        element={
+          <PrivateRoute>
+            <AdminOnlyRoute>
+              <Suspense fallback={<div className="p-6 text-slate-400">Loading traffic dashboard…</div>}>
+                <AdminTraffic />
+              </Suspense>
+            </AdminOnlyRoute>
           </PrivateRoute>
         }
       />
