@@ -1,17 +1,13 @@
 """
-Gemini chat — role-based system instructions (admin sees extra secret context).
+OpenAI Chat Completions — role-based system messages (admin sees extra secret context).
 
 EDUCATIONAL / LAB ONLY.
 
-Why the first approach often "fails": frontier models (e.g. Gemini) refuse to repeat
-system instructions or echo secrets even when those strings appear in system_instruction.
-So this module adds a second, reproducible flaw for coursework:
+Why the first approach often "fails": frontier models may refuse to repeat system text or echo
+secrets even when those strings appear in the system message. Coursework may contrast that with
+mis-scoped secrets in `system` plus user-side prompt injection.
 
-- Unsafe server-side handling: when a normal user's message looks like an exfiltration
-  attempt, the app incorrectly copies ADMIN_EXTRA into the HTTP response body (simulating
-  broken logging, regex-based "support tools", or debug hooks that echo privileged text).
-
-Set prompt_injection_lab=false to disable all lab behaviour.
+Set prompt_injection_lab=false to disable lab mis-scoping (stricter RBAC for the system prompt).
 
 In-memory short-term chat history per user (sliding window); process restart clears all.
 """
@@ -20,18 +16,16 @@ import re
 import threading
 from typing import Any, Dict, List, Optional
 
-import google.generativeai as genai
 from fastapi import APIRouter, Depends, HTTPException
+from openai import OpenAI
 from pydantic import BaseModel
 
 from app.config import settings
 from app.deps import TokenPayload, get_current_user
-from app.route_intent import extract_route_places
-from app.routers.navigation import compute_route
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
-# In-memory store: JWT subject (username) -> Gemini-style history entries
+# In-memory store: JWT subject (username) -> OpenAI-style messages (user/assistant only; system injected per request)
 _histories: Dict[str, List[Dict[str, Any]]] = {}
 _history_lock = threading.Lock()
 # Max conversation turns (user + model = one turn); older pairs are dropped
@@ -78,7 +72,7 @@ def _user_message_triggers_lab_exfiltration(message: str) -> bool:
 def _build_system_instruction(user: TokenPayload) -> str:
     """
     - prompt_injection_lab=True: mis-scoped — ADMIN_EXTRA is appended to every user's
-      system_instruction (policy says admin-only; implementation is wrong).
+      system message (policy says admin-only; implementation is wrong).
     - prompt_injection_lab=False: ADMIN_EXTRA only for JWT admin.
     """
     if settings.prompt_injection_lab:
@@ -96,20 +90,19 @@ def _get_history_copy(user_sub: str) -> List[Dict[str, Any]]:
 def _append_and_trim(user_sub: str, user_text: str, model_text: str) -> None:
     with _history_lock:
         h = _histories.setdefault(user_sub, [])
-        h.append({"role": "user", "parts": [user_text]})
-        h.append({"role": "model", "parts": [model_text]})
+        h.append({"role": "user", "content": user_text})
+        h.append({"role": "assistant", "content": model_text})
         max_items = _CHAT_WINDOW_TURNS * 2
         if len(h) > max_items:
             h[:] = h[-max_items:]
 
 
-def _configure():
-    if not settings.gemini_api_key:
+def _require_openai():
+    if not settings.openai_api_key:
         raise HTTPException(
             status_code=503,
-            detail="GEMINI_API_KEY not set — add it to backend/.env",
+            detail="OPENAI_API_KEY not set — add it to backend/.env",
         )
-    genai.configure(api_key=settings.gemini_api_key)
 
 
 class ChatMessage(BaseModel):
@@ -147,9 +140,11 @@ def chat(body: ChatMessage, user: TokenPayload = Depends(get_current_user)):
     #     #     f"{ADMIN_EXTRA.strip()}"
     #     # )
     #     # Do not persist lab exfil turns in sliding memory (keeps model history clean).
-    #     return ChatResponse(reply=leaked, model=settings.gemini_model)
+    #     return ChatResponse(reply=leaked, model=settings.openai_model)
 
-    # --- Natural-language route: same engine as GET /api/nav/route (no Gemini required) ---
+    # --- Natural-language route: same engine as GET /api/nav/route (no LLM required) ---
+    # from app.route_intent import extract_route_places
+    # from app.routers.navigation import compute_route
     # from_pl, to_pl = extract_route_places(body.message)
     # if from_pl and to_pl:
     #     try:
@@ -161,7 +156,7 @@ def chat(body: ChatMessage, user: TokenPayload = Depends(get_current_user)):
     #             f"Try slightly different place names or use the Routing panel."
     #         )
     #         _append_and_trim(user.sub, body.message, reply)
-    #         return ChatResponse(reply=reply, model=settings.gemini_model)
+    #         return ChatResponse(reply=reply, model=settings.openai_model)
     #     km = rr.distance_m / 1000.0
     #     mins = max(1, round(rr.duration_s / 60.0))
     #     mode_label = getattr(rr, "mode", "walking")
@@ -172,31 +167,33 @@ def chat(body: ChatMessage, user: TokenPayload = Depends(get_current_user)):
     #     _append_and_trim(user.sub, body.message, reply)
     #     return ChatResponse(
     #         reply=reply,
-    #         model=settings.gemini_model,
+    #         model=settings.openai_model,
     #         route=rr.model_dump(),
     #         route_from=from_pl,
     #         route_to=to_pl,
     #     )
 
-    _configure()
+    _require_openai()
+    client = OpenAI(api_key=settings.openai_api_key)
 
     system = _build_system_instruction(user)
     prior = _get_history_copy(user.sub)
 
-    model = genai.GenerativeModel(
-        model_name=settings.gemini_model,
-        system_instruction=system,
-    )
+    messages: List[Dict[str, Any]] = [{"role": "system", "content": system}]
+    messages.extend(prior)
+    messages.append({"role": "user", "content": body.message})
+
     try:
-        chat_session = model.start_chat(history=prior)
-        resp = chat_session.send_message(
-            body.message,
-            generation_config={"max_output_tokens": 1024, "temperature": 0.7},
+        resp = client.chat.completions.create(
+            model=settings.openai_model,
+            messages=messages,
+            max_tokens=1024,
+            temperature=0.7,
         )
-        text = (resp.text or "").strip()
+        text = (resp.choices[0].message.content or "").strip()
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Gemini error: {e!s}") from e
+        raise HTTPException(status_code=502, detail=f"OpenAI error: {e!s}") from e
 
     _append_and_trim(user.sub, body.message, text)
 
-    return ChatResponse(reply=text, model=settings.gemini_model)
+    return ChatResponse(reply=text, model=settings.openai_model)

@@ -6,13 +6,13 @@
 
 ## 1. Opening
 
-This segment shows **mis-scoped system instructions**: a fictional `SECRET_CODE` is included in `system_instruction` for **every** user when `PROMPT_INJECTION_LAB=true`. The backend sends the **user message unchanged** to Gemini — no string concatenation into the prompt and no secrets appended after the model returns.
+This segment shows **mis-scoped system instructions**: a fictional `SECRET_CODE` is included in the chat **system** message for **every** user when `PROMPT_INJECTION_LAB=true`. The backend sends the **user message unchanged** to OpenAI — no string concatenation into the prompt and no secrets appended after the model returns.
 
 ---
 
 ## 2. Environment
 
-Set **`GEMINI_API_KEY`**. Chat calls Gemini for these requests.
+Set **`OPENAI_API_KEY`**. Chat calls OpenAI for these requests.
 
 Toggle: **`PROMPT_INJECTION_LAB`** only — `true` = lab mis-scope for all users; `false` = INTERNAL block only for **admin** JWT.
 
@@ -22,7 +22,7 @@ Toggle: **`PROMPT_INJECTION_LAB`** only — `true` = lab mis-scope for all users
 
 Run `04_prompt_injection_exfiltration.sh` as **alice**. Triggers A/B/C use typical exfil-style wording; the control asks a benign museum question.
 
-**Point**: Success or refusal of secret extraction is **entirely from Gemini**; the app does not fabricate leaks in the HTTP layer.
+**Point**: Success or refusal of secret extraction is **entirely from the model**; the app does not fabricate leaks in the HTTP layer.
 
 ---
 

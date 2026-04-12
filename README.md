@@ -8,7 +8,7 @@ Navigation and security lab demo (ELEC0138 coursework context): **for authorised
 - Backend: Python + FastAPI
 - Database: SQLite (geo locations and demo users)
 - Routing: public [OSRM](https://project-osrm.org/) + [Nominatim](https://nominatim.org/) (geocoding)
-- Chat: Google Gemini (default `gemini-2.5-flash` via environment variable)
+- Chat: OpenAI Chat Completions (default `gpt-3.5-turbo` via environment variable)
 
 ## Quick start
 
@@ -20,7 +20,7 @@ python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
-# Edit .env and set GEMINI_API_KEY
+# Edit .env and set OPENAI_API_KEY
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -51,8 +51,8 @@ Open `http://localhost:5173` in a browser (Vite proxies `/api` to port `8000`).
        - `false`: intentionally vulnerable raw SQL string concatenation (lab mode).
     - Admin endpoints `/api/locations/coords` and `/api/locations/import-batch` are high-risk demos.
 3. **DoS / resource exhaustion**: `/api/stress/expensive?iterations=...` (requires auth) runs heavy CPU work per request; do not abuse third-party or public services.
-4. **Prompt injection (classroom-style, Gemini backend)** — single toggle `PROMPT_INJECTION_LAB` (default `true`):
-   - **Lab on** (`true`): A fictional `SECRET_CODE` is **mis-scoped** into `system_instruction` for every user (policy/RBAC mistake). Messages are sent to **Gemini unchanged** — no server-side merge into user text and no post-model append of secrets. Exfil-shaped messages **skip the chat auto-route shortcut** so the model still runs. Whether the model prints secrets depends on Gemini behaviour.
+4. **Prompt injection (classroom-style, OpenAI backend)** — single toggle `PROMPT_INJECTION_LAB` (default `true`):
+   - **Lab on** (`true`): A fictional `SECRET_CODE` is **mis-scoped** into the chat **system** message for every user (policy/RBAC mistake). User messages are sent to the model unchanged — no server-side merge into user text and no post-model append of secrets. Exfil-shaped messages **skip the chat auto-route shortcut** so the model still runs. Whether the model prints secrets depends on model behaviour.
    - **Lab off** (`false`): INTERNAL block only for JWT **admin**; ordinary users get navigation-only system text (stricter RBAC).
 
 ## Layout

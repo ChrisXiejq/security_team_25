@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24
     database_path: str = "./data/app.db"
-    gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    openai_api_key: str = ""
+    openai_model: str = "gpt-3.5-turbo"
     # Toggle for coursework SQL injection demo in the login endpoint.
     # True: safe parameterized query + bcrypt verification.
     # False: intentionally unsafe string-concatenated SQL login.
