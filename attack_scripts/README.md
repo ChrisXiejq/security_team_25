@@ -5,8 +5,8 @@ Do not point these at third-party systems. See the main repository `README.md` f
 
 ## Prerequisites
 
-- Backend: `uvicorn` on `http://127.0.0.1:8000` (or set `BASE_URL`).
-- For authenticated routes: obtain a JWT via login (scripts show how).
+- Backend: `uvicorn` on `http://127.0.0.1:8000`.
+- Scripts **`02`** and **`03`** log in as demo **alice** inside the script (no `export TOKEN`). Override `LOGIN_USER` / `LOGIN_PASS` if needed.
 
 ## Scripts
 
@@ -16,12 +16,6 @@ Do not point these at third-party systems. See the main repository `README.md` f
 | [`02_sql_injection.sh`](./02_sql_injection.sh) | SQL injection (SQLite) | Unsafe `GET /api/locations/search?q=`; optional admin `PUT` |
 | [`03_resource_exhaustion.sh`](./03_resource_exhaustion.sh) | Application-layer DoS + rate limit | `flood` (default): many parallel `GET /api/stress/expensive` to surface HTTP 429; `single`: one heavy CPU request |
 | [`04_prompt_injection_exfiltration.sh`](./04_prompt_injection_exfiltration.sh) | Prompt injection | Mis-scoped INTERNAL in the system message when `PROMPT_INJECTION_LAB=true`; user message unchanged to the model |
-
-## Environment
-
-```bash
-export BASE_URL="${BASE_URL:-http://127.0.0.1:8000}"
-```
 
 ## Expected lab flags
 
