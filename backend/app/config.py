@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     osrm_base: str = "https://router.project-osrm.org"
     nominatim_base: str = "https://nominatim.openstreetmap.org"
     # Application-layer DoS mitigation (sliding window per IP). Set DEFENSE_ENABLED=false for attack coursework demos.
-    defense_enabled: bool = True
+    defense_enabled: bool = False
     rate_limit_per_ip_per_minute: int = 100
     rate_limit_stress_per_ip_per_minute: int = 100
 
