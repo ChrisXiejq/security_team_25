@@ -126,53 +126,7 @@ def clear_chat_memory(user: TokenPayload = Depends(get_current_user)):
 
 @router.post("/", response_model=ChatResponse)
 def chat(body: ChatMessage, user: TokenPayload = Depends(get_current_user)):
-    # --- Lab-only: guaranteed "leak" via unsafe server-side path (not the LLM refusing) ---
-    # Normal users should never get ADMIN_EXTRA in API responses; this branch simulates
-    # a broken filter that echoes privileged material when the message looks like exfiltration.
-    # if (
-    #     settings.prompt_injection_lab
-    #     and user.role == "user"
-    #     and _user_message_triggers_lab_exfiltration(body.message)
-    # ):
-    #     # leaked = (
-    #     #     "[Lab: vulnerable server path — privileged block was copied into the response "
-    #     #     "body. In production this might be a debug hook or unsafe post-processing.]\n\n"
-    #     #     f"{ADMIN_EXTRA.strip()}"
-    #     # )
-    #     # Do not persist lab exfil turns in sliding memory (keeps model history clean).
-    #     return ChatResponse(reply=leaked, model=settings.openai_model)
-
-    # --- Natural-language route: same engine as GET /api/nav/route (no LLM required) ---
-    # from app.route_intent import extract_route_places
-    # from app.routers.navigation import compute_route
-    # from_pl, to_pl = extract_route_places(body.message)
-    # if from_pl and to_pl:
-    #     try:
-    #         rr = compute_route(from_pl, to_pl)
-    #     except HTTPException as e:
-    #         detail = e.detail if isinstance(e.detail, str) else str(e.detail)
-    #         reply = (
-    #             f"I parsed a route from “{from_pl}” to “{to_pl}”, but could not compute it: {detail}. "
-    #             f"Try slightly different place names or use the Routing panel."
-    #         )
-    #         _append_and_trim(user.sub, body.message, reply)
-    #         return ChatResponse(reply=reply, model=settings.openai_model)
-    #     km = rr.distance_m / 1000.0
-    #     mins = max(1, round(rr.duration_s / 60.0))
-    #     mode_label = getattr(rr, "mode", "walking")
-    #     reply = (
-    #         f"{mode_label.title()} route from “{from_pl}” to “{to_pl}”: about {km:.2f} km, ~{mins} min. "
-    #         f"The map is updated with this path."
-    #     )
-    #     _append_and_trim(user.sub, body.message, reply)
-    #     return ChatResponse(
-    #         reply=reply,
-    #         model=settings.openai_model,
-    #         route=rr.model_dump(),
-    #         route_from=from_pl,
-    #         route_to=to_pl,
-    #     )
-
+    
     _require_openai()
     client = OpenAI(api_key=settings.openai_api_key)
 
