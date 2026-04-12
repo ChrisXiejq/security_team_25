@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     nominatim_base: str = "https://nominatim.openstreetmap.org"
     # Application-layer DoS mitigation (sliding window per IP). Set DEFENSE_ENABLED=false for attack coursework demos.
     defense_enabled: bool = True
-    rate_limit_per_ip_per_minute: int = 20
-    rate_limit_stress_per_ip_per_minute: int = 20
+    rate_limit_per_ip_per_minute: int = 100
+    rate_limit_stress_per_ip_per_minute: int = 100
 
 settings = Settings()
