@@ -26,7 +26,7 @@ export default function Login() {
     <div className="login-page">
       <div className="login-card reveal reveal-delay-1">
         <p className="eyebrow">ELEC0138: Security and Privacy team 25</p>
-        <h1>App Name Placeholder</h1>
+        <h1>CRESN</h1>
         <p className="login-subtitle">
           A smart navigation app with AI route assistance, safe-point awareness, and interactive place exploration.
         </p>

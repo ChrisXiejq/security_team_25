@@ -61,7 +61,7 @@ function Layout() {
       <header className="top-nav">
         <div className="brand-slot">
           <span className="brand-mark" />
-          <strong>App Name Placeholder</strong>
+          <strong>CRESN</strong>
         </div>
         <div className="user-section" ref={userMenuRef}>
           <span className="user-name">{username}</span>

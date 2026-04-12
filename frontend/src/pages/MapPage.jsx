@@ -287,6 +287,22 @@ export default function MapPage() {
 
   return (
     <section className="map-page">
+      <div className="map-actions">
+        <button type="button" className="ghost-btn map-action-btn" onClick={() => setFocusPoint(defaultCenter)}>
+          Reset view
+        </button>
+        <button
+          type="button"
+          className="ghost-btn map-action-btn"
+          onClick={() => setShowSafePoints((value) => !value)}
+        >
+          {showSafePoints ? "Hide safe points" : "Show safe points"}
+        </button>
+        <button type="button" className="ghost-btn map-action-btn" onClick={() => locateMe(true)}>
+          Center on me
+        </button>
+      </div>
+
       <div className="map-content">
         <aside className="control-panel">
           <h3>Plan Your Route</h3>
@@ -446,22 +462,6 @@ export default function MapPage() {
         </aside>
 
         <div className="map-stage">
-          <div className="map-actions">
-            <button type="button" className="ghost-btn map-action-btn" onClick={() => setFocusPoint(defaultCenter)}>
-              Reset view
-            </button>
-            <button
-              type="button"
-              className="ghost-btn map-action-btn"
-              onClick={() => setShowSafePoints((value) => !value)}
-            >
-              {showSafePoints ? "Hide safe points" : "Show safe points"}
-            </button>
-            <button type="button" className="ghost-btn map-action-btn" onClick={() => locateMe(true)}>
-              Center on me
-            </button>
-          </div>
-
           <MapContainer
             center={defaultCenter}
             zoom={defaultZoom}
