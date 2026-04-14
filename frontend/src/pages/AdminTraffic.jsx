@@ -21,6 +21,7 @@ const CHART_COLORS = {
   limited: "#f4212e",
   bar: "#7856ff",
 };
+const UCL_DARK_PURPLE = "#361a54";
 
 function formatMinuteTick(t) {
   if (t == null) return "";
@@ -71,11 +72,11 @@ export default function AdminTraffic() {
           ← Back to map
         </Link>
       </p>
-      <h1 style={{ margin: "0 0 8px", fontSize: 22 }}>Traffic &amp; defense</h1>
-      <p style={{ color: "#71767b", fontSize: 14, marginBottom: 20 }}>
+      <h1 style={{ margin: "0 0 8px", fontSize: 22, color: UCL_DARK_PURPLE }}>Traffic &amp; defense</h1>
+      <p style={{ color: UCL_DARK_PURPLE, fontSize: 14, marginBottom: 20 }}>
         Application-layer rate limiting + in-memory metrics. Toggle{" "}
-        <code style={{ color: "#e7e9ea" }}>DEFENSE_ENABLED</code> in backend{" "}
-        <code style={{ color: "#e7e9ea" }}>.env</code> for coursework stress tests.
+        <code style={{ color: UCL_DARK_PURPLE }}>DEFENSE_ENABLED</code> in backend{" "}
+        <code style={{ color: UCL_DARK_PURPLE }}>.env</code> for coursework stress tests.
       </p>
       {err ? <p style={{ color: CHART_COLORS.limited }}>{err}</p> : null}
       {data ? (
@@ -113,7 +114,9 @@ export default function AdminTraffic() {
             </div>
           ) : null}
 
-          <h2 style={{ fontSize: 16, margin: "8px 0 12px" }}>Requests per minute (last 45 min)</h2>
+          <h2 style={{ fontSize: 16, margin: "8px 0 12px", color: UCL_DARK_PURPLE }}>
+            Requests per minute (last 45 min)
+          </h2>
           <div
             style={{
               width: "100%",
@@ -163,7 +166,7 @@ export default function AdminTraffic() {
             </ResponsiveContainer>
           </div>
 
-          <h2 style={{ fontSize: 16, margin: "8px 0 12px" }}>Top paths (volume)</h2>
+          <h2 style={{ fontSize: 16, margin: "8px 0 12px", color: UCL_DARK_PURPLE }}>Top paths (volume)</h2>
           <div
             style={{
               width: "100%",
@@ -200,7 +203,7 @@ export default function AdminTraffic() {
             </ResponsiveContainer>
           </div>
 
-          <h2 style={{ fontSize: 16, marginBottom: 8 }}>HTTP status (aggregate)</h2>
+          <h2 style={{ fontSize: 16, marginBottom: 8, color: UCL_DARK_PURPLE }}>HTTP status (aggregate)</h2>
           <pre
             style={{
               background: "#0f1419",
