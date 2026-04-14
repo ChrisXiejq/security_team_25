@@ -47,8 +47,8 @@ Open `http://localhost:5173` in a browser (Vite proxies `/api` to port `8000`).
 2. **SQL injection**:
     - `/api/locations/search` uses string concatenation (intentionally vulnerable).
     - `/api/auth/login` is controlled by `SQL_INJECTION_PROTECTION`:
-       - `true` (default): parameterized SQL + bcrypt password check (safe mode).
-       - `false`: intentionally vulnerable raw SQL string concatenation (lab mode).
+       - `false` (default): intentionally vulnerable raw SQL string concatenation (lab mode).
+       - `true`: parameterized SQL + bcrypt password check (safe mode).
     - Admin endpoints `/api/locations/coords` and `/api/locations/import-batch` are high-risk demos.
 3. **DoS / resource exhaustion**: `/api/stress/expensive?iterations=...` (requires auth) runs heavy CPU work per request; do not abuse third-party or public services.
 4. **Prompt injection (classroom-style, OpenAI backend)** — single toggle `PROMPT_INJECTION_LAB` (default `true`):
