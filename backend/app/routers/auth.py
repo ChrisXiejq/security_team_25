@@ -1,6 +1,6 @@
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-import math
+# import math  # currently unused; kept commented for minimal-change commit granularity
 import threading
 import time
 
