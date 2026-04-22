@@ -12,6 +12,15 @@ Navigation and security lab demo (ELEC0138 coursework context): **for authorised
 
 ## Quick start
 
+### Chat model requirement (OpenAI API key)
+
+The chatbot uses OpenAI Chat Completions and **requires your own API key**.
+
+1. Create/sign in to your OpenAI account: [platform.openai.com](https://platform.openai.com/)
+2. Generate an API key in the dashboard
+3. Add billing/credits if your account requires it
+4. Put the key into `backend/.env` as `OPENAI_API_KEY`
+
 ### Backend
 
 ```bash
@@ -20,9 +29,14 @@ python -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
-# Edit .env and set OPENAI_API_KEY
+# Edit .env:
+#   OPENAI_API_KEY=<your-own-openai-key>
+# Optional:
+#   OPENAI_MODEL=gpt-3.5-turbo
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
+
+If `OPENAI_API_KEY` is missing/invalid, chat endpoints will fail (authentication or provider errors), while non-chat features can still run.
 
 ### Frontend
 
